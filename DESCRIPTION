@@ -1,19 +1,24 @@
 Package: TOSCA
 Type: Package
-Title: TOSCA - Timing Of Somatic Copy number Alterations
+Title: TOSCA: Timing Of Somatic Events in Cancer
 Version: 0.1.0
 Authors@R: c(person("Alice", "Antonello", email = "alice.antonello@units.it", role=c("aut","cre")),
             person("Riccardo", "Bergamin", email = "riccardo.bergamin@units.it", role=c("aut")))
 Maintainer: Alice Antonello <alice.antonello@units.it>
-Description: TOSCA is a packege for inferring the timing in real time of clonal and subclonal somatic copy numbers (SCNA) of type 2:0, 2:1 and 2:2, from WGS longitudinal data. 
+Description: Implements a Bayesian Poisson process model to infer, from
+    longitudinal whole-genome sequencing data, the timing of clonal and
+    subclonal somatic copy-number alterations (of type 2:0, 2:1 and 2:2)
+    that drive drug resistance. Mutation accumulation is modelled along the
+    phylogenetic branch connecting the Early Common Ancestor (ECA) to the
+    Most Recent Common Ancestor (MRCA), where resistance emerges, and
+    inferred event timings are mapped onto the patient's clinical history
+    so they can be interpreted in real time rather than pseudotime.
 License: GPL (>= 3) + file LICENSE
 Encoding: UTF-8
 LazyData: true
-Depends: 
-    R (>= 3.5),
-    ggplot2,
-    dplyr
-Imports: 
+Depends:
+    R (>= 4.1)
+Imports:
     dplyr,
     ggplot2,
     ggpubr,
@@ -26,15 +31,16 @@ Imports:
     patchwork,
     extrafont,
     bayesplot
-RoxygenNote: 7.3.3
-Suggests: 
+Suggests:
     see,
     here,
     cmdstanr,
     knitr,
     rmarkdown,
     testthat (>= 3.0.0)
-Additional_repositories: https://mc-stan.org/r-packages/
-Config/testthat/edition: 3
-URL: https://aliceantonello.github.io/TOSCA/, https://caravagnalab.github.io/TOSCA/
 VignetteBuilder: knitr
+RoxygenNote: 7.3.3
+Config/testthat/edition: 3
+Additional_repositories: https://mc-stan.org/r-packages/
+URL: https://caravagnalab.github.io/TOSCA/
+BugReports: https://github.com/caravagnalab/TOSCA/issues
