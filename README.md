@@ -29,6 +29,8 @@ If you use `TOSCA`, please cite: \* *Timing the origin of genetic
 therapy resistance in human cancers* Riccardo Bergamin, Alice Antonello,
 Giulio Caravagna.
 
+Preprint coming soon.
+
 #### Help and support
 
 [![](https://img.shields.io/badge/GitHub%20Pages-https://caravagnalab.github.io/TOSCA/-yellow.svg)](https://caravagnalab.github.io/TOSCA)
@@ -46,3 +48,12 @@ devtools::install_github("caravagnalab/TOSCA")
 fit models. Please follow the [installation
 instructions](https://mc-stan.org/cmdstanr/articles/cmdstanr.html)
 before use.
+
+------------------------------------------------------------------------
+
+#### Copyright and contacts
+
+Cancer Data Science (CDS) Laboratory. University of Trieste, Italy.
+
+[![](https://img.shields.io/badge/CDS%20Lab%20Github-caravagnalab-seagreen.svg)](https://github.com/caravagnalab)
+[![](https://img.shields.io/badge/CDS%20Lab%20webpage-https://www.caravagnalab.org/-red.svg)](https://www.caravagnalab.org/)
