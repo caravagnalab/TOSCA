@@ -32,7 +32,10 @@ jobs:
 
       - name: Add cmdstan repo
         run: |
-          writeLines('options(repos = c(cmdstanr = "https://mc-stan.org/r-packages/", getOption(\"repos\")))', file("~/.Rprofile", "ab"))
+          # This project uses renv, whose own .Rprofile (source("renv/activate.R"))
+          # lives in the working directory and shadows ~/.Rprofile, so the repo
+          # option must be appended there instead for it to take effect.
+          write('options(repos = c(cmdstanr = "https://mc-stan.org/r-packages/", getOption("repos")))', file = ".Rprofile", append = TRUE)
         shell: Rscript {0}
 
       - uses: r-lib/actions/setup-r-dependencies@v2
