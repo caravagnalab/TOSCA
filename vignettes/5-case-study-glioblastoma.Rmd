@@ -1,0 +1,66 @@
+---
+title: "5. Case study: glioblastoma"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{5. Case study: glioblastoma}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+*See the [Overview](0-overview.html) vignette for the core idea and a glossary of the terms used below.*
+
+Vignettes 1–4 walked through UPN06, a copy-number-mediated (`model_name = "CNA"`) resistance case. This vignette applies the same workflow to a different mechanism — a **driver mutation** that triggers a hypermutator phenotype — on a second real patient, `D9MRCY`, bundled with the package alongside `UPN06`.
+
+## Clinical background: patient D9MRCY
+
+Glioblastoma (GBM) is the most aggressive primary brain tumour in adults. Standard of care is maximal safe surgical resection followed by radiotherapy with concomitant and adjuvant temozolomide (TMZ) — itself a mutagenic alkylating agent. Despite treatment, nearly all tumours relapse. A resistance mechanism seen in 10–25% of recurrences is loss of DNA mismatch repair, most often via inactivation of *MSH6*, which produces a hypermutant lineage strongly enriched for the TMZ-associated mutational signature SBS11.
+
+D9MRCY underwent resection ("Surgery 1"), followed by radiotherapy and five months of adjuvant TMZ delivered in cycles, and relapsed within a year, undergoing a second resection ("Surgery 2"). The relapse lineage was hypermutant: 4,209 mutations shared with the primary tumour, but 74,581 private to the relapse — of which 62,746 carried the SBS11 signature. As with UPN06, the question is one of timing: did the *MSH6*-disrupting mutation, and the clonal expansion it enabled, predate surgery, or did they emerge afterwards under TMZ exposure?
+
+```{r setup, warning=FALSE, message=FALSE}
+library(TOSCA)
+data("D9MRCY")
+D9MRCY$Input$Samples
+D9MRCY$Input$Therapies
+```
+
+This is a `"Driver"` case (see vignette 2): the `Mutations` table below carries a `driver` row (the SBS11-associated mutations accumulated after the *MSH6* hit) alongside the clock-like rows, rather than the CNA `alpha`/`beta` rows used for UPN06.
+
+```{r}
+D9MRCY$Input$Mutations
+```
+
+## Interpreting an already-fitted result
+
+Fitting this dataset (as in vignette 3, but with `model_name = "Driver"`) populates `D9MRCY$Fit` exactly as it does for UPN06; here we use the version already bundled with the package. A summary of the inference:
+
+```{r, message=FALSE, warning=FALSE}
+get_fit_summary(D9MRCY)
+```
+
+And the timeline itself:
+
+```{r, message=FALSE, warning=FALSE, fig.width=9.5, fig.height=4.5, dpi=100}
+plot_timing(D9MRCY)
+```
+
+Two distinct timings are visible here, and the distinction matters clinically. Relative to Surgery 1:
+
+```{r, message=FALSE, warning=FALSE}
+days_from(D9MRCY, from = "2007-09-18", parameter = "t_driver")
+```
+
+The *MSH6*-disrupting driver mutation is timed to roughly three months **before** surgery — it was already present, pre-existing, well before treatment. But the plot above also shows the relapse lineage's MRCA emerging right around Surgery 1, inside the first TMZ cycle: the mutation that *enabled* hypermutation was pre-existing, while the clonal *expansion* that actually produced the clinically evident relapse took off only once TMZ exposure began. This is consistent with the reference paper's reported timing (*MSH6* ≈83–103 days before surgery; relapse MRCA 19–29 days post-surgery) and with an inferred growth rate corresponding to a doubling time of about two weeks — fast enough to explain a clinically apparent relapse within the observed one-year window.
+
+```{r, message=FALSE, warning=FALSE, fig.width=8, fig.height=4, dpi=100}
+plot_prior_vs_posterior(D9MRCY)
+```
+
+The takeaway: "pre-existing vs. de novo" is not always a single yes/no answer for the whole resistance phenotype — TOSCA lets you separate *when a resistance-conferring mutation arose* from *when the clone it produced actually expanded*, which can (as here) be two different clinical stories.

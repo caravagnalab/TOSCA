@@ -16,7 +16,13 @@ knitr::opts_chunk$set(
 
 ## The TOSCA model
 
-TOSCA models mutation accumulation as an inhomogeneous Poisson process whose rate varies over time according to the clinical history of the patient and the latent timing of clonal events. Mutations are partitioned into groups by mutational process and karyotype, and each group accumulates independently. For a group $s$, the expected mutation count is:
+*See the [Overview](0-overview.html) vignette for the core idea and a glossary of the terms used below.*
+
+### Intuition
+
+Think of each mutational process (clock-like ageing, a mutagenic drug, a hypermutator driver) as a clock ticking at some rate, laying down mutations as it goes. Most of the time that rate is constant — but it can change: a drug's clock only ticks while the drug is being administered, dormant cells stop ticking altogether, and a driver mutation can permanently speed a clock up. TOSCA counts how many "ticks" (mutations) landed in each category along the branch connecting the ECA to the MRCA, and works backwards to when each clock must have started or changed speed, given how fast it's known (or assumed) to tick.
+
+Formally, TOSCA models mutation accumulation as an inhomogeneous Poisson process whose rate varies over time according to the clinical history of the patient and the latent timing of clonal events. Mutations are partitioned into groups by mutational process and karyotype, and each group accumulates independently. For a group $s$, the expected mutation count is:
 
 $$m_s \sim \text{Poisson}\left( n_s \cdot \ell_s \cdot \omega \cdot \int_{t_{\text{start}}}^{t_{\text{end}}} \mu_s \, dt \right)$$
 
@@ -26,6 +32,29 @@ TOSCA infers two sets of latent quantities:
 
 - **Timing parameters:** the time of origin of the early common ancestor (ECA), the time of origin of the resistant clone, and the time of origin of the most recent common ancestor (MRCA).
 - **Dynamic parameters:** the tumour growth rate $\omega$ and the mutation rate(s) $\mu_s$ under each therapy.
+
+### Two ways to time the resistant clone
+
+The resistant clone's origin can leave two different kinds of trace on the genome, and TOSCA reads whichever one applies (set via `model_name` when calling `fit()`, see the next vignette).
+
+```{r, echo=FALSE, out.width="49%"}
+knitr::include_graphics("../man/figures/fig1c-cna-clock.png")
+```
+```{r, echo=FALSE, out.width="49%"}
+knitr::include_graphics("../man/figures/fig1d-driver-clock.png")
+```
+
+*Left (`model_name = "CNA"`): a copy-number event doubles some mutations onto the new copy. The ratio of double-copy ($\alpha$) to single-copy ($\beta$) mutations positions the event in time — early events have more time to accumulate $\alpha$ mutations, late events almost none. Right (`model_name = "Driver"`): a driver mutation shifts the mutation rate and/or spectrum. The ratio of clock-like to driver-associated mutations plays the same role $\alpha/\beta$ plays for copy number. Figures adapted from the TOSCA manuscript (in preparation).*
+
+This shows up directly in the shape of the `Mutations` table. UPN06 (used throughout this series) is a CNA case — its private mutations include `alpha`/`beta` rows (see vignette 1). The toy dataset below, `exampleData_Driver`, illustrates the driver case instead: no CNA rows, but a `driver` mutation type carrying the count of driver-associated mutations accumulated after the shift.
+
+```{r, warning=FALSE, message=FALSE}
+library(TOSCA)
+data("exampleData_Driver")
+exampleData_Driver$Input$Mutations
+```
+
+We'll fit this exact toy dataset live in the next vignette.
 
 ## Setting the priors
 
@@ -59,11 +88,6 @@ UPN06$Input$Parameters %>%
 ```{r, echo=FALSE, out.width="50%", dpi=300, warning=FALSE, message=FALSE}
 plot_prior = function(x, parameter){
 
-  #posterior = TOSCA:::get_inferred_parameters(x) %>% dplyr::select(parameter)
-  #colnames(posterior) = "par"
-
-  # if (!(parameter %in% colnames(posterior)) & parameter != "mrca") return(eplot())
-
   if (parameter=="omega"){
     alpha = TOSCA:::get_parameter(x, "omega_alpha")
     beta = TOSCA:::get_parameter(x, "omega_beta")
@@ -82,40 +106,16 @@ plot_prior = function(x, parameter){
 
   draws = stats::rgamma(1000000, alpha, beta)
 
-  #if (prior == 'gamma') draws = stats::rgamma(1000000, alpha, beta)
-  #if (prior == 'beta') draws = stats::rbeta(1000000, alpha, beta)
-
-  #if (parameter == "mrca") { posterior = as.data.frame(posterior[["rho_mrca"]]) } else { posterior = as.data.frame(posterior[[parameter]]) }
-
-  lb = min(draws) #, min(posterior$par))
-  ub = max(draws) #, max(posterior$par))
+  lb = min(draws)
+  ub = max(draws)
 
   if (lb < 1e-10 & ub>2){
     density_post_vs_prior = ggplot2::ggplot() +
-      TOSCA:::my_ggplot_theme() 
-      # ggplot2::geom_histogram(data= posterior, ggplot2::aes(x= par, y = ..density..),
-      #                         bins = 100,
-      #                         alpha= .6)+
-      # ggplot2::geom_vline(
-      #   xintercept = mean(posterior$par),
-      #   color = 'indianred3',
-      #   linetype = 'dashed',
-      #   size = 1
-      # )
+      TOSCA:::my_ggplot_theme()
   }else{
     density_post_vs_prior = ggplot2::ggplot() +
       ggplot2::geom_density(ggplot2::aes(x = draws), alpha=.6, color= 'white', fill= 'grey') +
-      # ggplot2::theme_bw() +
-      TOSCA:::my_ggplot_theme() 
-      # ggplot2::geom_histogram(data= posterior, ggplot2::aes(x= par, y = ..density..),
-      #                         bins = 100,
-      #                         alpha= .6)+
-      # ggplot2::geom_vline(
-      #   xintercept = mean(posterior$par),
-      #   color = 'indianred3',
-      #   linetype = 'dashed',
-      #   size = 1
-      # )
+      TOSCA:::my_ggplot_theme()
   }
 
   if (parameter == "omega"){
@@ -131,29 +131,11 @@ plot_prior = function(x, parameter){
       ggplot2::scale_x_continuous(name=bquote(mu[.(name_mu_step)]), breaks = scales::pretty_breaks(n=3) )
   }
 
-  L = ggplot2::ggplot_build(density_post_vs_prior)$layout$panel_params[[1]]
-
-  # density_post_vs_prior = density_post_vs_prior +
-  #   ggrepel::geom_label_repel(
-  #     ggplot2::aes(
-  #       x = c(L$x.range[2] * .9, NA),
-  #       y = c(L$y.range[2] * .9, NA),
-  #       label = paste0("MAP ", round(mean(posterior$par), 3)),
-  #     ),
-  #     #ylim = c(L$y.range[2] * .9, NA),
-  #     size = 2,
-  #     fill = 'indianred3',
-  #     color = 'white',
-  #     nudge_y = 0,
-  #     nudge_x = 0,
-  #     show.legend = FALSE
-  #   )
-
   return(density_post_vs_prior)
 }
 ggpubr::ggarrange(
-  plot_prior(UPN06, "omega"), 
-  plot_prior(UPN06, "mu_th_step[1]"), 
+  plot_prior(UPN06, "omega"),
+  plot_prior(UPN06, "mu_th_step[1]"),
   ncol = 1
 )
 ```
@@ -169,7 +151,7 @@ UPN06$Input$Parameters %>%
 
 ### Optional parameters
 
-Two additional parameters allow finer control over the model behaviour. The `k_step` parameter controls the steepness of the function regulating the onset and decay of therapy-associated mutagenesis, that is, how rapidly the mutational process activates after treatment begins and fades after it ends. The `phi` parameters introduce an overdispersion term around the expected mutation counts for each group, accommodating uncertainty in the observed mutation tallies. For UPN06:
+Two additional parameters allow finer control over the model behaviour. `k_step` controls how sharply therapy-associated mutagenesis turns on and off: rather than an instantaneous switch at the start/end of treatment, the rate transitions smoothly, which also keeps the model differentiable for the sampler. The `phi_*` parameters relax the base Poisson assumption (mean equals variance) to a Negative-Binomial one, adding an overdispersion term for each mutation group so that counts noisier than a pure Poisson process would allow don't bias the timing estimates. For UPN06:
 
 ```{r, warning=FALSE, message=FALSE}
 UPN06$Input$Parameters %>% 

@@ -2,7 +2,7 @@
 title: "4. Visualising the results"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{3. Running the inference}
+  %\VignetteIndexEntry{4. Visualising the results}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -13,6 +13,8 @@ knitr::opts_chunk$set(
   comment = "#>"
 )
 ```
+
+*See the [Overview](0-overview.html) vignette for the core idea and a glossary of the terms used below.*
 
 ### Timing posteriors
 
@@ -52,7 +54,7 @@ Summary statistics can likewise be computed relative to a reference date using `
 TOSCA::days_from(UPN06, from = allo_HSCT, parameter = "t_cna", cna_length = 47911693)
 ```
 
-Consistent with the findings reported in the reference paper, the posterior places the CNLOH of the HLA locus after the allo-HSCT and in close temporal proximity to ganciclovir exposure, supporting a *de novo* origin of the resistance event.
+Consistent with the findings reported in the companion clinical study, the posterior places the CNLOH of the HLA locus roughly 3 months after allo-HSCT, immediately following ganciclovir exposure, supporting a *de novo* origin of the resistance event rather than a pre-existing one. The same analysis estimated a tumour growth rate of $\omega \approx 10.9$ (a cell-doubling time of about 34 days) and a roughly 4.5-fold higher mutation rate during ganciclovir exposure compared to clock-like mutagenesis — both plausible for an actively expanding, drug-exposed clone, and a useful sanity check when interpreting your own `fit()` output against `plot_prior_vs_posterior()` below.
 
 ### Dynamic parameters
 

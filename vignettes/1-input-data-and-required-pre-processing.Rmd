@@ -26,9 +26,19 @@ The required inputs are:
 
 In this vignette, we walk through a complete analysis of longitudinal WGS data from a single patient with acute myeloid leukaemia (AML) who developed resistance to immunotherapy. This example is drawn from the TOSCA reference paper and illustrates how the package can be used to identify and interpret clinically relevant genomic events in a real-world setting.
 
+*New to TOSCA? The [Overview](0-overview.html) vignette introduces the core idea and a glossary of terms used throughout this series.*
+
+## Clinical background: patient UPN06
+
+UPN06 is drawn from a cohort of 11 AML patients who relapsed after allogeneic haematopoietic stem cell transplantation (allo-HSCT) — a transplant of donor immune cells intended to eliminate residual leukaemia by recognising it as foreign. In the *haploidentical* setting used here, the donor shares only one parental HLA haplotype with the patient, so post-transplant immunity against leukaemia is skewed towards the mismatched haplotype. A well-established escape route from this immune pressure is **copy-neutral loss of heterozygosity (CNLOH)** of the HLA locus (chromosome 6p): the leukaemic clone deletes the mismatched HLA copy and duplicates the matched one, becoming invisible to the donor's mismatch-directed immune response while keeping a normal (diploid, "copy-neutral") genome.
+
+UPN06's specific course was: diagnosis, six cycles of cytarabine (a chemotherapy also capable of inducing tumour-cell dormancy), haploidentical allo-HSCT at age 19, and — about one month after transplant — a course of ganciclovir to control cytomegalovirus (CMV) reactivation, a common complication of transplant-induced immunosuppression. Relapse with HLA CNLOH was detected 828 days after transplant. Two clonal AML driver mutations (*IDH1* p.R13, *NPM1* p.W28) were identified from longitudinal WGS and are shared by both the pre-transplant and relapse samples.
+
+The clinical question TOSCA is used to answer here: did the HLA-CNLOH clone already exist before transplant and simply get selected by immune pressure (**pre-existing**), or did it arise afterwards (**de novo** — and if so, ganciclovir, itself mutagenic, is a plausible contributor worth flagging)? We'll come back to what TOSCA concludes once the model is fit, in vignette 4.
+
 ## Data pre-processing
 
-UPN06 is drawn from a cohort of 11 AML patients who developed resistance to allogeneic stem cell transplantation (allo-HSCT) through copy-neutral loss of heterozygosity (CNLOH) of the HLA genes located on the short arm (p-arm) of chromosome 6. We begin by loading the data required for inference:
+We begin by loading the data required for inference:
 
 ```{r setup, warning=FALSE}
 library(TOSCA)
@@ -56,7 +66,15 @@ UPN06$Input$Therapies
 
 ### Clonal mutations
 
-The third input contains mutations located on the phylogenetic branch associated with relapse. Constructing this input requires two upstream analyses to have been completed:
+Before listing what this input contains, it helps to see where its mutations actually sit. TOSCA times events on a single phylogenetic branch: the one connecting the **Early Common Ancestor (ECA)** — the cell that acquired the first mutation private to this branch — to the **Most Recent Common Ancestor (MRCA)** of the relapse sample. Everything TOSCA infers (the timing of the resistant clone, the growth rate, the mutation rates) concerns this branch and the mutations that accumulated along it.
+
+```{r, echo=FALSE, out.width="100%"}
+knitr::include_graphics("../man/figures/fig1b-phylogeny.png")
+```
+
+*The ECA→MRCA branch (highlighted), with the therapy window acting as an evolutionary bottleneck. Mutation counts along this branch — split by mutational process, shown as the two rows below the phylogeny — are what the `Mutations` table below encodes as counts rather than a full phylogeny. Figure adapted from the TOSCA manuscript (in preparation).*
+
+The third input contains mutations located on this branch. Constructing it requires two upstream analyses to have been completed:
 
 1. **Clonal deconvolution** to reconstruct the bulk phylogeny and assign mutations to branches (e.g. [MOBSTER](link)).
 2. **Signature deconvolution** to attribute mutations on each branch to SBS signatures (e.g. [SigProfiler](link), [SparseSignatures](link), [BASCULE](link)).

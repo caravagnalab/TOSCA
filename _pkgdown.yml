@@ -2,6 +2,7 @@ url: https://caravagnalab.github.io/TOSCA/
 
 template:
   bootstrap: 5
+  bootswatch: simplex
 
 reference:
   - title: Available data
