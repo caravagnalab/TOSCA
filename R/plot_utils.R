@@ -1,5 +1,4 @@
 # Plot Prior vs Posterior - all parameters
-require(extrafont)
 get_prior_distribution_type = function(par){
   prior_distributions = data.frame(
     'parameter'= c("t_eca","t_driver","t_mrca", "mrca", "omega", "mu_driver","s"),
@@ -26,12 +25,7 @@ my_ggplot_theme = function (cex = 1)
   ggplot2::theme_light(base_size = 10 * cex_opt) +
     ggplot2::theme(legend.position = "bottom",
                    legend.key.size = ggplot2::unit(0.3 * cex_opt, "cm"),
-                   panel.background = ggplot2::element_rect(fill = "white"),
-                   axis.text.y  = ggplot2::element_text(family = "Times New Roman"),
-                   axis.title.y = ggplot2::element_text(family = "Times New Roman"),
-                   axis.text.x  = ggplot2::element_text(family = "Times New Roman"),
-                   axis.title.x = ggplot2::element_text(family = "Times New Roman"),
-                   text = ggplot2::element_text(family = "Times New Roman"))
+                   panel.background = ggplot2::element_rect(fill = "white"))
 }
 
 convert_timing_names = function(timing_estimates){

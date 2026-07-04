@@ -6,10 +6,8 @@
 #' @export
 #'
 #' @examples
-#' \dontrun{
 #' data("exampleFit")
 #' plot_timing(exampleFit)
-#' }
 plot_timing = function(x)
 {
   #clinical_timeline #= x$Input$Samples
@@ -255,8 +253,7 @@ plot_timing = function(x)
     ggplot2::geom_label(
       data = endpoints,
       ggplot2::aes(x = as.Date(Date), y = ylab_pos, label=Name),
-      size = 3,
-      family = "Times New Roman"
+      size = 3
     )
   posterior_plot + geom_hline(yintercept=0, color="black")
 }
@@ -270,10 +267,8 @@ plot_timing = function(x)
 #' @export
 #'
 #' @examples
-#' \dontrun{
 #' data("exampleFit")
 #' plot_timing(exampleFit)
-#' }
 plot_timing_MAP = function(x)
 {
   #clinical_timeline #= x$Input$Samples
@@ -397,7 +392,7 @@ plot_timing_MAP = function(x)
       axis.line.x = ggplot2::element_blank(),
       axis.line.y = element_line(),
       legend.position = "none",
-      text = element_text(family = "Times New Roman", size = 14, face = "plain"),
+      text = element_text(size = 14, face = "plain"),
       plot.margin = unit(c(0,1,0,0), "cm") # top, right, bottom, left
     )
 
@@ -449,7 +444,6 @@ plot_timing_MAP = function(x)
       panel.grid.minor.x = ggplot2::element_blank(), #
 
       legend.position = "bottom",
-      text = element_text(family = "Times New Roman"),
       plot.margin = unit(c(0,1,0,0), "cm"), # top, right, bottom, left
       legend.title = element_text(size = 10),  # legend title size
       legend.text  = element_text(size = 10)
@@ -513,8 +507,7 @@ plot_timing_MAP = function(x)
     geom_text(data = dates %>% mutate(d = as.character(x)) %>% rowwise() %>%
                 mutate(d = paste0(strsplit(d, "-")[[1]][2], "-",strsplit(d, "-")[[1]][1])),
               aes(x=x, y=0.95, label = d),
-              size=4,
-              family = "Times New Roman")+
+              size=4)+
     ggplot2::geom_segment(
       data = endpoints,
       ggplot2::aes(x = as.Date(Date),
@@ -533,7 +526,6 @@ plot_timing_MAP = function(x)
     ggplot2::geom_label(
       data = endpoints,
       ggplot2::aes(x = as.Date(Date), y = .85, label=Name),
-      family = "Times New Roman",
       size = 4
     ) + xlim(xlims[1], xlims[2]) + guides(color = "none", shape = "none", size="none")
 
@@ -553,10 +545,8 @@ plot_timing_MAP = function(x)
 #' @export
 #'
 #' @examples
-#' \dontrun{
 #' data("exampleFit")
 #' plot_timing(exampleFit)
-#' }
 plot_timing_days = function(x, days_from=NULL, event_name = "Custom zero")
 {
   #clinical_timeline #= x$Input$Samples
@@ -820,8 +810,7 @@ plot_timing_days = function(x, days_from=NULL, event_name = "Custom zero")
     ggplot2::geom_label(
       data = endpoints,
       ggplot2::aes(x = Date, y = ylab_pos, label=Name),
-      size = 3,
-      family = "Times New Roman"
+      size = 3
     ) +
     ggplot2::geom_segment(
       data = data.frame("Date"=0),
@@ -834,8 +823,7 @@ plot_timing_days = function(x, days_from=NULL, event_name = "Custom zero")
     ggplot2::geom_label(
       data = data.frame("Date"=0, "Name"=event_name),
       ggplot2::aes(x = Date, y = ylab_pos, label=Name),
-      size = 3, color = "black",
-      family = "Times New Roman"
+      size = 3, color = "black"
     )
 
   posterior_plot + geom_hline(yintercept=0, color="black")

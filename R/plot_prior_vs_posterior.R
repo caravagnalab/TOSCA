@@ -133,10 +133,8 @@ plot_prior_vs_posterior_single_parameter = function(x, parameter){
 #' @export
 #'
 #' @examples
-#' \dontrun{
 #' data("exampleFit")
 #' plot_prior_vs_posterior(exampleFit)
-#' }
 plot_prior_vs_posterior = function(x){
   parameters = c()
   posterior = TOSCA:::get_inferred_parameters(x)

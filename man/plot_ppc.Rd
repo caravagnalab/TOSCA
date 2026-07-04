@@ -16,8 +16,6 @@ plot of the posterior predictive distribution versus the real value of all mutat
 Plot posterior predictive checks
 }
 \examples{
-\dontrun{
 data("exampleFit")
 plot_ppc(exampleFit)
-}
 }

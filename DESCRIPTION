@@ -29,7 +29,6 @@ Imports:
     rlang,
     scales,
     patchwork,
-    extrafont,
     bayesplot
 Suggests:
     see,
