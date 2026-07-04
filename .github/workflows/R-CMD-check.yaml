@@ -25,6 +25,10 @@ jobs:
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       R_KEEP_PKG_SOURCE: yes
+      # renv's shimmed install.packages() fails to create its source cache
+      # directory on some runners; disabling the autoloader makes
+      # install.packages() plain base R again, which is all this workflow needs.
+      RENV_CONFIG_AUTOLOADER_ENABLED: false
     steps:
       - uses: actions/checkout@v4
 
