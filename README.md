@@ -25,11 +25,13 @@ rather than solely in pseudotime.
 
 #### Citation
 
-If you use `TOSCA`, please cite: \* *Timing the origin of genetic
-therapy resistance in human cancers* Riccardo Bergamin, Alice Antonello,
-Giulio Caravagna.
+A preprint describing `TOSCA` will be released soon. In the meantime, if
+you use `TOSCA`, please cite the manuscript in preparation (working
+title):
 
-Preprint coming soon.
+- *Timing the origin of genetic therapy resistance in human cancers*
+  (title subject to change) Riccardo Bergamin, Alice Antonello, Giulio
+  Caravagna.
 
 #### Help and support
 

@@ -33,11 +33,11 @@ interpreted in real time rather than solely in pseudotime.
 
 #### Citation
 
-If you use `TOSCA`, please cite:
-* _Timing the origin of genetic therapy resistance in human cancers_
-  Riccardo Bergamin, Alice Antonello, Giulio Caravagna.
+A preprint describing `TOSCA` will be released soon. In the meantime, if you
+use `TOSCA`, please cite the manuscript in preparation (working title):
 
-Preprint coming soon.
+* _Timing the origin of genetic therapy resistance in human cancers_ (title subject to change)
+  Riccardo Bergamin, Alice Antonello, Giulio Caravagna.
 
 #### Help and support
 
