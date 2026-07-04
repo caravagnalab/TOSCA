@@ -10,6 +10,9 @@ get_model <- function(model_name='Driver', dormancy=F) {
 
   if (!(model_name) %in% names(all_paths)) stop("model_name not recognized")
 
+  if (!requireNamespace("cmdstanr", quietly = TRUE))
+    stop("Package 'cmdstanr' is required to fit TOSCA models. Install it with:\n  install.packages('cmdstanr', repos = c('https://mc-stan.org/r-packages/', getOption('repos')))\n  cmdstanr::install_cmdstan()", call. = FALSE)
+
   model_path <- system.file("stan", all_paths[[model_name]], package = "TOSCA", mustWork = T)
   tmp <- utils::capture.output(suppressMessages(model <- cmdstanr::cmdstan_model(model_path)))
   model
