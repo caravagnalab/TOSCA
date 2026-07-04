@@ -42,7 +42,7 @@ get_original_mutation_name = function(x, name, index){
 
   if (name == "m_th_step") {
     drugs = x$Input$Therapies %>% dplyr::filter(Class == "Mutagenic") %>% dplyr::pull(Name) %>% unique()
-    original_name = (left_join(
+    original_name = (dplyr::left_join(
       x$Input$Mutations %>% dplyr::filter(Type %in% drugs) %>% dplyr::rename(OR_name = Name, Name = Type),
       x$Input$Therapies %>% filter(Class == "Mutagenic"), by="Name") %>% dplyr::arrange(as.Date(Start)) %>%
       dplyr::select(OR_name) %>% unique() %>% dplyr::pull(OR_name))[index]
@@ -50,8 +50,8 @@ get_original_mutation_name = function(x, name, index){
 
   if (name == "m_th_cauchy") {
     drugs = x$Input$Therapies %>% filter(Class == "Mutagenic cauchy") %>% dplyr::pull(Name) %>% unique()
-    original_name = (left_join(
-      x$Input$Mutations %>% filter(Type %in% drugs) %>% rename(OR_name = Name, Name = Type),
+    original_name = (dplyr::left_join(
+      x$Input$Mutations %>% filter(Type %in% drugs) %>% dplyr::rename(OR_name = Name, Name = Type),
       x$Input$Therapies %>% filter(Class == "Mutagenic cauchy"), by = "Name") %>% dplyr::arrange(as.Date(Start)) %>%
         dplyr::select(OR_name) %>% unique() %>% dplyr::pull(OR_name))[index]
   }

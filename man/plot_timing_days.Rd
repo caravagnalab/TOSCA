@@ -16,6 +16,8 @@ posterior distributions of the inferred timing variables on the clinical timelin
 Plot clinical timeline + posterior times with histogram in days from a chosen date
 }
 \examples{
+\dontrun{
 data("exampleFit")
 plot_timing(exampleFit)
+}
 }

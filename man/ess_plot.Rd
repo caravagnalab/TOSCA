@@ -8,8 +8,6 @@ ess_plot(x, parameters = NULL)
 }
 \arguments{
 \item{x}{TOSCA object}
-
-\item{parameters}{}
 }
 \value{
 plot

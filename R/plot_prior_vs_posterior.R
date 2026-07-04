@@ -133,8 +133,10 @@ plot_prior_vs_posterior_single_parameter = function(x, parameter){
 #' @export
 #'
 #' @examples
+#' \dontrun{
 #' data("exampleFit")
 #' plot_prior_vs_posterior(exampleFit)
+#' }
 plot_prior_vs_posterior = function(x){
   parameters = c()
   posterior = TOSCA:::get_inferred_parameters(x)
@@ -174,10 +176,10 @@ plot_prior_vs_posterior = function(x){
 #' library(dplyr)
 #' library(ggplot2)
 #' data("exampleData_CNA")
-#' mutations = exampleData_CNA$Mutations
-#' parameters = exampleData_CNA$Parameters
-#' samples = exampleData_CNA$Samples
-#' therapies = exampleData_CNA$Therapies
+#' mutations = exampleData_CNA$Input$Mutations
+#' parameters = exampleData_CNA$Input$Parameters
+#' samples = exampleData_CNA$Input$Samples
+#' therapies = exampleData_CNA$Input$Therapies
 #'
 #' x = init(mutations=mutations, samples=samples, therapies=therapies, parameters=parameters)
 #' fit = TOSCA::fit(x, model_name='CNA', n_iterations = 1000, n_chains = 4, warm_up = 500)

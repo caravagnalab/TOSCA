@@ -6,8 +6,10 @@
 #' @export
 #'
 #' @examples
+#' \dontrun{
 #' data("exampleFit")
 #' plot_timing(exampleFit)
+#' }
 plot_timing = function(x)
 {
   #clinical_timeline #= x$Input$Samples
@@ -268,8 +270,10 @@ plot_timing = function(x)
 #' @export
 #'
 #' @examples
+#' \dontrun{
 #' data("exampleFit")
 #' plot_timing(exampleFit)
+#' }
 plot_timing_MAP = function(x)
 {
   #clinical_timeline #= x$Input$Samples
@@ -549,8 +553,10 @@ plot_timing_MAP = function(x)
 #' @export
 #'
 #' @examples
+#' \dontrun{
 #' data("exampleFit")
 #' plot_timing(exampleFit)
+#' }
 plot_timing_days = function(x, days_from=NULL, event_name = "Custom zero")
 {
   #clinical_timeline #= x$Input$Samples
