@@ -59,9 +59,9 @@ fit = function(
     reg_dormancy = 0
     ){
 
-  if (!is.na(max_mrca)) max_mrca = TOSCA:::convert_real_date(x, date = max_mrca)
-  data = TOSCA:::get_inference_data(x, model=model_name, dormancy = dormancy, max_mrca=max_mrca, reg_dormancy=reg_dormancy)
-  model = TOSCA:::get_model(model_name=model_name, dormancy = dormancy)
+  if (!is.na(max_mrca)) max_mrca = convert_real_date(x, date = max_mrca)
+  data = get_inference_data(x, model=model_name, dormancy = dormancy, max_mrca=max_mrca, reg_dormancy=reg_dormancy)
+  model = get_model(model_name=model_name, dormancy = dormancy)
 
   cat("\n--- Start Sampling ---\n")
 
@@ -110,7 +110,7 @@ fit = function(
   timing_estimates = posterior %>% dplyr::select(colnames(posterior)[!(grepl("_tr", colnames(posterior)))]) %>%
     dplyr::select(timing_vars)
   timing_estimates = timing_estimates %>%
-    apply(2, TOSCA:::convert_date_real, x=x) %>%
+    apply(2,   convert_date_real, x=x) %>%
     dplyr::as_tibble()
   # non_timing = posterior %>%
   #   dplyr::select(!timing_vars)
@@ -125,7 +125,7 @@ fit = function(
     if (grepl("m_th_step",n) | grepl("m_alpha",n) | grepl("m_beta",n)){
       n1 = strsplit(strsplit(n, "\\[")[[1]][1], "_rep")[[1]][1]
       index = strsplit(strsplit(n, "\\[")[[1]][2], "\\]")[[1]][1]
-      TOSCA:::get_original_mutation_name(x, n1, as.integer(index))
+ get_original_mutation_name(x, n1, as.integer(index))
     }else{
       strsplit(n, "_rep")[[1]][1]
     }
@@ -138,7 +138,7 @@ fit = function(
   convert_names_par = function(x, n){
     if (grepl("mu_th_step",n)){
       index = strsplit(strsplit(n, "\\[")[[1]][2], "\\]")[[1]][1]
-      paste0("mu_",TOSCA:::get_name_mu_step(x, as.integer(index)))
+      paste0("mu_", get_name_mu_step(x, as.integer(index)))
     }else{
       n
     }
@@ -148,7 +148,7 @@ fit = function(
 
   summary = fit$summary()
   # converted_summary = summary %>% dplyr::filter(variable %in% timing_vars) %>% dplyr::select(median, mean, q5, q95) %>%
-  #   apply(2, TOSCA:::convert_date_real, x=x)
+  #   apply(2,   convert_date_real, x=x)
   # rest_of_cols = summary %>% dplyr::filter(variable %in% timing_vars) %>% dplyr::select(!c(median, mean, q5, q95))
   # converted_summary = cbind(converted_summary, rest_of_cols)
   # summary_2 = summary %>% dplyr::filter(!(variable %in% timing_vars) )
@@ -206,7 +206,7 @@ fit = function(
   #cat("--- End Diagnostics ---\n")
 
   cat("\n--- Posterior Predictive Checks ---\n")
-  print.data.frame(TOSCA:::check_ppc(x))
+  print.data.frame( check_ppc(x))
 
   cat("\n--- Inference summary ---\n")
   print.data.frame(TOSCA::get_fit_summary(x))

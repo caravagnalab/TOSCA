@@ -22,7 +22,7 @@ get_variables_names = function(x){
   convert_names_par = function(x, n){
     if (grepl("mu_th_step",n)){
       index = strsplit(strsplit(n, "\\[")[[1]][2], "\\]")[[1]][1]
-      paste0("mu_",TOSCA:::get_name_mu_step(x, as.integer(index)))
+      paste0("mu_", get_name_mu_step(x, as.integer(index)))
     }else{
       n
     }
@@ -33,7 +33,7 @@ get_variables_names = function(x){
     if (grepl("m_th_step",n) | grepl("m_alpha",n) | grepl("m_beta",n)){
       n1 = strsplit(strsplit(n, "\\[")[[1]][1], "_rep")[[1]][1]
       index = strsplit(strsplit(n, "\\[")[[1]][2], "\\]")[[1]][1]
-      TOSCA:::get_original_mutation_name(x, n1, as.integer(index))
+ get_original_mutation_name(x, n1, as.integer(index))
     }else{
       strsplit(n, "_rep")[[1]][1]
     }
@@ -57,19 +57,15 @@ get_variables_names = function(x){
 get_cmdstanr_posterior = function(x, days_from=NULL, parameters=NULL){
   stan = x$Fit$posteriors$stan_fit
   posterior_cp <- as.array(stan$draws())
-  all_pars_df = TOSCA:::get_variables_names(x)
+  all_pars_df = get_variables_names(x)
   if (is.null(parameters)) parameters = all_pars_df$original_name
   if (is.null(days_from)) days_from = (x$Input$Samples %>% dplyr::arrange(as.Date(Date)) %>% pull(Date))[1]
 
   # Shift timing samples in dates or days from
   timing_pars = all_pars_df %>% dplyr::filter(type == "time")
   for (t in timing_pars$name_in_stan_model){
-    #posterior_cp[,,t] = as.Date(TOSCA:::convert_date_real(posterior_cp[,,t], x))
-    #if (!is.null(days_from)){
-      posterior_cp[,,t] = as.Date(TOSCA:::convert_date_real(posterior_cp[,,t], x)) - as.Date(days_from)
-    #}
+    posterior_cp[,,t] = as.Date( convert_date_real(posterior_cp[,,t], x)) - as.Date(days_from)
   }
-
 
   # Convert names of parameters
   old_to_new <- all_pars_df$original_name
@@ -95,51 +91,23 @@ get_cmdstanr_posterior = function(x, days_from=NULL, parameters=NULL){
 #' @export
 plot_mcmc_chains = function(x, days_from=NULL, parameters=NULL, nuts_params = "divergent__"){
 
-  posterior_cp = TOSCA:::get_cmdstanr_posterior(x, days_from=days_from, parameters=parameters)
-  all_pars_df = TOSCA:::get_variables_names(x)
+  posterior_cp = get_cmdstanr_posterior(x, days_from=days_from, parameters=parameters)
+  all_pars_df = get_variables_names(x)
   if (is.null(parameters)) parameters = all_pars_df$original_name
 
   stan = x$Fit$posteriors$stan_fit
   lp_cp <- bayesplot::log_posterior(stan)
   np_cp_div <- bayesplot::nuts_params(stan, pars = c(nuts_params)) # "lp__", "energy__", "stepsize__","n_leapfrog__", "accept_stat__", "treedepth__"
 
-  if (!is.null(days_from)){
-    date_pars=c()
-  }else{
-    date_pars= parameters[grepl("t_", parameters)]
-  }
-  chains = bayesplot::mcmc_trace(posterior_cp,pars = parameters,np = np_cp_div) +
-                                         ggplot2::xlab("Post-warmup iteration")+
-                                         TOSCA:::my_ggplot_theme()+
-                                         # ggplot2::theme_bw()+
-                                         ggplot2::theme(
-                                           panel.grid.minor = ggplot2::element_blank(),
-                                           strip.text = ggplot2::element_text(color = "black"),
-                                           panel.border = ggplot2::element_blank(),
-                                           strip.background = ggplot2::element_blank(),  # removes facet background
-                                           panel.background = ggplot2::element_rect(fill = "white", color = NA)  # white panel, no border
-                                         )
+  chains = bayesplot::mcmc_trace(posterior_cp, pars = parameters, np = np_cp_div) +
+    ggplot2::xlab("Post-warmup iteration") +
+ my_diagnostics_theme() +
+    ggplot2::theme(
+      strip.text = ggplot2::element_text(color = "black"),
+      panel.background = ggplot2::element_rect(fill = "white", color = NA)
+    )
 
-  # chains = list()
-  #
-  # for (p in 1:length(parameters)){
-  #   chains[[p]] = bayesplot::mcmc_trace(posterior_cp,
-  #                                       pars = parameters[p],
-  #                                       np = np_cp_div) +
-  #     ggplot2::xlab("Post-warmup iteration")+
-  #     ggplot2::theme_bw()+
-  #     ggplot2::theme(
-  #       panel.grid.minor = ggplot2::element_blank(),
-  #       panel.border = ggplot2::element_blank(),
-  #       strip.background = ggplot2::element_blank(),  # removes facet background
-  #       panel.background = ggplot2::element_rect(fill = "white", color = NA)  # white panel, no border
-  #     )
-  #   if (parameters[p] %in% date_pars){
-  #     chains[[p]] = chains[[p]] #+ ggplot2::scale_y_continuous()
-  #   }
-  # }
   chains
-
 }
 
 #' Plot the sampling of parameters highlighting the iterations where divergent transitions occurred
@@ -152,8 +120,8 @@ plot_mcmc_chains = function(x, days_from=NULL, parameters=NULL, nuts_params = "d
 #' @return plot
 #' @export
 plot_divergent_transitions = function(x, days_from=NULL, parameters=NULL, nuts_params = "divergent__"){
-  posterior_cp = TOSCA:::get_cmdstanr_posterior(x, days_from=days_from, parameters=parameters)
-  all_pars_df = TOSCA:::get_variables_names(x)
+  posterior_cp = get_cmdstanr_posterior(x, days_from=days_from, parameters=parameters)
+  all_pars_df = get_variables_names(x)
   if (is.null(parameters)) parameters = all_pars_df$original_name
 
   stan = x$Fit$posteriors$stan_fit
@@ -161,14 +129,8 @@ plot_divergent_transitions = function(x, days_from=NULL, parameters=NULL, nuts_p
   np_cp_div <- bayesplot::nuts_params(stan, pars = c(nuts_params)) # "lp__", "energy__", "stepsize__","n_leapfrog__", "accept_stat__", "treedepth__"
 
   bayesplot::mcmc_parcoord(posterior_cp, np = np_cp_div, pars = parameters) +
-    #ggplot2::xlab("Post-warmup iteration")+
-    #ggplot2::theme_bw()+
-    TOSCA:::my_ggplot_theme()+
-    ggplot2::theme(
-      panel.grid.minor = ggplot2::element_blank(),
-      panel.border = ggplot2::element_blank(),
-      strip.background = ggplot2::element_blank(),  # removes facet background
-      panel.background = ggplot2::element_rect(fill = "white", color = NA))
+ my_diagnostics_theme() +
+    ggplot2::theme(panel.background = ggplot2::element_rect(fill = "white", color = NA))
 }
 
 #' Plot univariate and multivariate distributions of selected parameters
@@ -181,15 +143,15 @@ plot_divergent_transitions = function(x, days_from=NULL, parameters=NULL, nuts_p
 #' @return plot
 #' @export
 plot_pairs = function(x, days_from=NULL, parameters=NULL, nuts_params = "divergent__"){
-  posterior_cp = TOSCA:::get_cmdstanr_posterior(x, days_from=days_from, parameters=parameters)
-  all_pars_df = TOSCA:::get_variables_names(x)
+  posterior_cp = get_cmdstanr_posterior(x, days_from=days_from, parameters=parameters)
+  all_pars_df = get_variables_names(x)
   if (is.null(parameters)) parameters = all_pars_df$original_name
 
   stan = x$Fit$posteriors$stan_fit
   lp_cp <- bayesplot::log_posterior(stan)
   np_cp_div <- bayesplot::nuts_params(stan, pars = c(nuts_params)) # "lp__", "energy__", "stepsize__","n_leapfrog__", "accept_stat__", "treedepth__"
 
-  ggplot2::set_theme(TOSCA:::my_ggplot_theme()+ggplot2::theme(panel.grid.minor = ggplot2::element_blank(),
+  ggplot2::set_theme( my_ggplot_theme()+ggplot2::theme(panel.grid.minor = ggplot2::element_blank(),
                                                         panel.border = ggplot2::element_blank()))
   pairs = bayesplot::mcmc_pairs(posterior_cp, np = np_cp_div,
                      pars = parameters,
@@ -201,57 +163,47 @@ plot_pairs = function(x, days_from=NULL, parameters=NULL, nuts_params = "diverge
 #' Plot Rhats of selected parameters
 #'
 #' @param x TOSCA object
-#' @param parameters
+#' @param parameters parameters to plot; if NULL, all parameters returned by \code{get_variables_names} are used
 #'
 #' @return plot
 #' @export
 rhats_plot = function(x, parameters=NULL){
   stan = x$Fit$posteriors$stan_fit
   rhats <- bayesplot::rhat(stan)
-  names_df = TOSCA:::get_variables_names(x)
+  names_df = get_variables_names(x)
   map = names_df$original_name
   names(map) = names_df$name_in_stan_model
   names(rhats)[names(rhats) %in% names(map)] <- map[names(rhats)[names(rhats) %in% names(map)]]
   if (is.null(parameters))  parameters = names_df$original_name
   rhats = rhats[names(rhats) %in% parameters]
 
-  bayesplot::mcmc_rhat(rhats) + #ggplot2::xlim(1, 1.0005) +
-    bayesplot::yaxis_text(hjust = 1)+
-    #ggplot2::theme_bw()+
-    TOSCA:::my_ggplot_theme()+
-    ggplot2::theme(
-      panel.grid.minor = ggplot2::element_blank(),
-      panel.border = ggplot2::element_blank(),
-      strip.background = ggplot2::element_blank()
-      )+
+  bayesplot::mcmc_rhat(rhats) +
+    bayesplot::yaxis_text(hjust = 1) +
+ my_diagnostics_theme() +
     ggplot2::scale_x_continuous(breaks = scales::pretty_breaks(n = 2))
 }
 
 #' Plot the Effective Sample Size of selected parameters
 #'
 #' @param x TOSCA object
-#' @param parameters
+#' @param parameters parameters to plot; if NULL, all parameters returned by \code{get_variables_names} are used
 #'
 #' @return plot
 #' @export
 ess_plot = function(x, parameters=NULL){
   stan = x$Fit$posteriors$stan_fit
   ratios <- bayesplot::neff_ratio(stan)
-  names_df = TOSCA:::get_variables_names(x)
+  names_df = get_variables_names(x)
   map = names_df$original_name
   names(map) = names_df$name_in_stan_model
   names(ratios)[names(ratios) %in% names(map)] <- map[names(ratios)[names(ratios) %in% names(map)]]
   if (is.null(parameters))  parameters = names_df$original_name
   ratios = ratios[names(ratios) %in% parameters]
 
-  bayesplot::mcmc_neff(ratios, size = 2)+ bayesplot::yaxis_text(hjust = 1)+
-    #ggplot2::theme_bw()+
-    TOSCA:::my_ggplot_theme()+
-    ggplot2::theme(
-      panel.grid.minor = ggplot2::element_blank(),
-      panel.border = ggplot2::element_blank(),
-      strip.background = ggplot2::element_blank()
-    )+ggplot2::scale_x_continuous(breaks = scales::pretty_breaks(n = 2))
+  bayesplot::mcmc_neff(ratios, size = 2) +
+    bayesplot::yaxis_text(hjust = 1) +
+ my_diagnostics_theme() +
+    ggplot2::scale_x_continuous(breaks = scales::pretty_breaks(n = 2))
 }
 
 #' Plot the autocorrelation of MCMC samples with progressive iterations
@@ -264,28 +216,16 @@ ess_plot = function(x, parameters=NULL){
 #' @export
 autocorrelation_plot = function(x, parameters=NULL, days_from=NULL){
 
-  names_df = TOSCA:::get_variables_names(x)
+  names_df = get_variables_names(x)
   if (is.null(parameters))  parameters = names_df$original_name
 
-  posterior_cp = TOSCA:::get_cmdstanr_posterior(x, days_from=days_from, parameters=parameters)
-  all_pars_df = TOSCA:::get_variables_names(x)
+  posterior_cp = get_cmdstanr_posterior(x, days_from=days_from, parameters=parameters)
+  all_pars_df = get_variables_names(x)
   if (is.null(parameters)) parameters = all_pars_df$original_name
 
-  # stan = x$Fit$posteriors$stan_fit
-  # lp_cp <- bayesplot::log_posterior(stan)
-  # np_cp_div <- bayesplot::nuts_params(stan, pars = c(nuts_params)) # "lp__", "energy__", "stepsize__","n_leapfrog__", "accept_stat__", "treedepth__"
-
-
-  bayesplot::mcmc_acf(posterior_cp,pars = parameters, lags = 10)+
-  #ggplot2::theme_bw()+
-    TOSCA:::my_ggplot_theme()+
-    ggplot2::theme(
-    panel.grid.minor = ggplot2::element_blank(),
-    strip.text = ggplot2::element_text(color = "black"),
-    panel.border = ggplot2::element_blank(),
-    strip.background = ggplot2::element_blank()  # removes facet background
-    #panel.background = element_rect(fill = "white", color = NA)  # white panel, no border
-  )
+  bayesplot::mcmc_acf(posterior_cp, pars = parameters, lags = 10) +
+ my_diagnostics_theme() +
+    ggplot2::theme(strip.text = ggplot2::element_text(color = "black"))
 }
 
 #' Plot to quantiy the heaviness of the tails of the posterior
@@ -297,15 +237,8 @@ autocorrelation_plot = function(x, parameters=NULL, days_from=NULL){
 energy_plot = function(x){
   stan = x$Fit$posteriors$stan_fit
   np_cp_2 = bayesplot::nuts_params(stan, pars = c("energy__"))
-  bayesplot::mcmc_nuts_energy(np_cp_2)+
-    #ggplot2::theme_bw()+
-    TOSCA:::my_ggplot_theme()+
-    ggplot2::theme(
-      panel.grid.minor = ggplot2::element_blank(),
-      panel.border = ggplot2::element_blank(),
-      strip.background = ggplot2::element_blank()  # removes facet background
-      #panel.background = element_rect(fill = "white", color = NA)  # white panel, no border
-    )+
+  bayesplot::mcmc_nuts_energy(np_cp_2) +
+ my_diagnostics_theme() +
     ggplot2::scale_x_continuous(breaks = scales::pretty_breaks(n = 2)) +
     ggplot2::scale_y_continuous(breaks = scales::pretty_breaks(n = 2))
 }

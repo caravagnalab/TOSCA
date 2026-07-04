@@ -17,5 +17,5 @@ Plot clinical timeline + posterior times with MAP
 }
 \examples{
 data("exampleFit")
-plot_timing(exampleFit)
+plot_timing_MAP(exampleFit)
 }

@@ -21,11 +21,23 @@ eplot = function (){
 
 my_ggplot_theme = function (cex = 1)
 {
-  cex_opt = getOption("CNAqc_cex", default = 1)
-  ggplot2::theme_light(base_size = 10 * cex_opt) +
+  ggplot2::theme_light(base_size = 10 * cex) +
     ggplot2::theme(legend.position = "bottom",
-                   legend.key.size = ggplot2::unit(0.3 * cex_opt, "cm"),
+                   legend.key.size = ggplot2::unit(0.3 * cex, "cm"),
                    panel.background = ggplot2::element_rect(fill = "white"))
+}
+
+# Shared theme for the MCMC/bayesplot-based diagnostics plots (trace, pairs,
+# rhat, ESS, autocorrelation, energy): the base theme with panel border,
+# minor grid and facet strip background removed.
+my_diagnostics_theme = function (cex = 1)
+{
+ my_ggplot_theme(cex = cex) +
+    ggplot2::theme(
+      panel.grid.minor = ggplot2::element_blank(),
+      panel.border = ggplot2::element_blank(),
+      strip.background = ggplot2::element_blank()
+    )
 }
 
 convert_timing_names = function(timing_estimates){
@@ -50,28 +62,117 @@ convert_timing_names = function(timing_estimates){
   timing_estimates
 }
 
-## Diagnostics
-# plot_chains = function(x, pars=NA){
-#   bayesplot::mcmc_trace(get_inferred_parameters(x))
-#   if (!is.na(pars)){
-#     bayesplot::mcmc_trace(get_inferred_parameters(x), pars = pars)
-#   }
-# }
-# plot_density=function(x, pars=NA){
-#   bayesplot::mcmc_dens(get_inferred_parameters(x))
-#   if (!is.na(pars)){
-#     bayesplot::mcmc_trace(get_inferred_parameters(x), pars = pars)
-#   }
-# }
-#
-# get_convergence =function(x){
-#   r_hat<- as.data.frame(x$tosca_fit$summary)$rhat
-#   if ( sum(r_hat < 1.1) == length(r_hat)){return(TRUE)}else{return(FALSE)}
-# }
-#get_diverget_transition = function(patient){}
+# Common data preparation shared by plot_timing and plot_timing_MAP: fetches
+# the inferred timing/therapy data, assigns a shared color palette to timing
+# variables and therapies, and (when the model includes dormancy) computes
+# the dormancy start/end dates. drop_dormancy_end drops the t_dormancy_end
+# timing variable from the returned timing_estimates (kept as a separate
+# background rectangle instead of a plotted category) - plot_timing_MAP
+# keeps it as its own category instead, so passes FALSE.
+# Returns a list with timing_estimates, endpoints, therapies, times_colors,
+# clinical_colors, dormancy_start, dormancy_end (last two NULL outside
+# dormancy models).
+prepare_timing_plot_data = function(x, drop_dormancy_end = TRUE){
+  estimates = get_inferred_parameters(x)
 
+  endpoints = x$Input$Samples
+  if (nrow(endpoints) > 2) endpoints = (endpoints %>% dplyr::arrange(as.Date(Date)))[2:3, ]
+  endpoints = endpoints %>% dplyr::mutate(Date = as.Date(Date))
 
+  therapies = x$Input$Therapies
 
+  timing_estimates = estimates %>% dplyr::select(dplyr::starts_with('t_'))
 
+  dormancy_start = NULL
+  dormancy_end = NULL
+  if (x$Fit$model_info$dormancy) {
+    # convert_date_real() returns a formatted date string, not a Date
+    dormancy_start = as.Date( convert_date_real(date = get_start_therapy(x, class = "Chemotherapy inducing dormancy"), x = x))
+    dormancy_end = as.Date( convert_date_real(date = timing_estimates %>% dplyr::pull(t_dormancy_end) %>% mean(), x = x))
 
+    drop_cols = c("t_mrca_tr", colnames(timing_estimates)[grepl("t_cna_tr", colnames(timing_estimates))])
+    if (drop_dormancy_end) drop_cols = c("t_dormancy_end", drop_cols)
+    timing_estimates = timing_estimates %>% dplyr::select(!dplyr::all_of(drop_cols))
+  }
 
+  timing_estimates = timing_estimates %>%
+    apply(2,   convert_date_real, x = x) %>%
+    dplyr::as_tibble()
+
+  timing_estimates = convert_timing_names(timing_estimates)
+
+  for (i in seq_len(ncol(timing_estimates))) {
+    timing_estimates[[i]] = as.Date(timing_estimates[[i]])
+  }
+
+  timing_estimates = timing_estimates %>% reshape2::melt() %>% dplyr::as_tibble()
+
+  times = timing_estimates$variable %>% unique()
+  therapy_names = therapies$Name %>% unique()
+  var_colors = ggsci::pal_npg()(length(times) + length(therapy_names))
+  times_colors = var_colors[1:length(times)]
+  names(times_colors) = times
+  clinical_colors = var_colors[length(times) + 1:length(therapy_names)]
+  names(clinical_colors) = therapy_names
+  times_colors_df = data.frame("variable" = names(times_colors), "color" = times_colors)
+  timing_estimates = dplyr::left_join(timing_estimates, times_colors_df, by = "variable")
+
+  list(
+    timing_estimates = timing_estimates,
+    endpoints = endpoints,
+    therapies = therapies,
+    times_colors = times_colors,
+    clinical_colors = clinical_colors,
+    dormancy_start = dormancy_start,
+    dormancy_end = dormancy_end
+  )
+}
+
+# plot_timing needs one legend covering both the timing-variable colors and
+# the therapy colors, which live on different aesthetics (fill for the
+# histogram/rects, implicit color for therapy segments). This adds an
+# invisible zero-alpha point layer plus a matching discrete scale/guide so
+# those colors show up together in one legend.
+dummy_guide = function(
+    labels = NULL,
+    ...,
+    title = NULL,
+    key   = ggplot2::draw_key_point,
+    guide_args = list(),
+    min_value_time
+) {
+  aesthetics <- list(...)
+  n <- max(lengths(aesthetics), 0)
+  labels <- labels %||% seq_len(n)
+
+  aesthetics$alpha <- aesthetics$alpha %||% rep(1, n)
+
+  guide_args$override.aes <- guide_args$override.aes %||% aesthetics
+  guide <- do.call(ggplot2::guide_legend, guide_args)
+
+  ggplot2::update_geom_defaults("point", list(dummy = "x"))
+
+  dummy_geom <- ggplot2::geom_point(
+    data = data.frame(
+      x = rep(min_value_time, n),
+      y = rep(Inf, n),
+      dummy = factor(labels, levels = labels)   # preserve order!
+    ),
+    ggplot2::aes(x, y, dummy = dummy),
+    alpha = 0,
+    key_glyph = key
+  )
+
+  fills <- aesthetics$fill
+
+  dummy_scale <- ggplot2::discrete_scale(
+    "dummy", "dummy_scale",
+    palette = function(x) {
+      stats::setNames(fills, labels)[x]
+    },
+    name = title,
+    guide = guide
+  )
+
+  list(dummy_geom, dummy_scale)
+}

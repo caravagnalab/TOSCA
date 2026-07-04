@@ -8,6 +8,11 @@ plot_timing_days(x, days_from = NULL, event_name = "Custom zero")
 }
 \arguments{
 \item{x}{TOSCA obj}
+
+\item{days_from}{date from which to compute the distance from for times. If
+\code{NULL}, defaults to the earliest sample date.}
+
+\item{event_name}{label for the reference date marker}
 }
 \value{
 posterior distributions of the inferred timing variables on the clinical timeline (alternative visualisation)
@@ -17,5 +22,5 @@ Plot clinical timeline + posterior times with histogram in days from a chosen da
 }
 \examples{
 data("exampleFit")
-plot_timing(exampleFit)
+plot_timing_days(exampleFit)
 }

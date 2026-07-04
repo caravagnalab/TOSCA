@@ -4,10 +4,16 @@
 \alias{plot_timing}
 \title{Plot clinical timeline + posterior times with histogram}
 \usage{
-plot_timing(x)
+plot_timing(x, days_from = NULL, event_name = NULL)
 }
 \arguments{
 \item{x}{TOSCA obj}
+
+\item{days_from}{optional reference date (string, "YYYY-mm-dd"); if given,
+the x-axis is expressed as days from this date instead of calendar dates.}
+
+\item{event_name}{label for the reference date marker, used only when
+\code{days_from} is provided.}
 }
 \value{
 posterior distributions of the inferred timing variables on the clinical timeline

@@ -54,13 +54,13 @@ init = function(mutations, parameters, samples, therapies=NULL, sample_name="Exa
   if (!is.character(sample_name)) stop("Must give a valid sample name")
 
   for (t in 1:length(dfs)){
-    TOSCA:::check_required_cols(dfs[[t]], type=dfs_names[t])
+ check_required_cols(dfs[[t]], type=dfs_names[t])
   }
 
-  TOSCA:::check_clinical_input(samples)
-  if (!is.null(therapies)) TOSCA:::check_clinical_input(therapies)
-  TOSCA:::check_genomic_input(mutations)
-  TOSCA:::check_parameters_input(parameters)
+ check_clinical_input(samples)
+  if (!is.null(therapies)) check_clinical_input(therapies)
+ check_genomic_input(mutations)
+ check_parameters_input(parameters)
 
   x = list(
     "Input" = list(

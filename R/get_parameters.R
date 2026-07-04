@@ -162,8 +162,8 @@ get_cauchy_scales = function(x){
 get_parameter = function(x, name){
   par = x$Input$Parameters %>% dplyr::filter(Name == name) %>% pull(Value) %>% as.double()
   if (length(par)==0){
-    if (name == "omega_alpha") par = TOSCA:::get_growth_rate_prior_estimate(x)[["alpha"]]
-    if (name == "omega_beta") par = TOSCA:::get_growth_rate_prior_estimate(x)[["beta"]]
+    if (name == "omega_alpha") par = get_growth_rate_prior_estimate(x)[["alpha"]]
+    if (name == "omega_beta") par = get_growth_rate_prior_estimate(x)[["beta"]]
     if (name == "k_step") par = 100
     if (name == "exponential_growth") par = 1
     if (name == "mrca_alpha") par = 1

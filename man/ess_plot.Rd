@@ -8,6 +8,8 @@ ess_plot(x, parameters = NULL)
 }
 \arguments{
 \item{x}{TOSCA object}
+
+\item{parameters}{parameters to plot; if NULL, all parameters returned by \code{get_variables_names} are used}
 }
 \value{
 plot

@@ -23,26 +23,26 @@ print.TOSCA <- function(x, ...) {
     )
   )
 
-  cli::cli_h3(paste0("Clinical History (", TOSCA:::get_clinical_history_length(x), ")"))
+  cli::cli_h3(paste0("Clinical History (", get_clinical_history_length(x), ")"))
   #cat('\n')
 
   cli::cli_rule(
     paste0(
-      "{.field {TOSCA:::get_first_sample_name(x)}} ",
-      "({.field {TOSCA:::get_first_sample_date(x)}})",
+      "{.field { get_first_sample_name(x)}} ",
+      "({.field { get_first_sample_date(x)}})",
       " --> ",
-      "{.field {.white {TOSCA:::get_therapies_ordered(x)}}}",
+      "{.field {.white { get_therapies_ordered(x)}}}",
       " --> ",
-      "{.field {TOSCA:::get_second_sample_name(x)}} ",
-      "({.field {TOSCA:::get_second_sample_date(x)}})"
+      "{.field { get_second_sample_name(x)}} ",
+      "({.field { get_second_sample_date(x)}})"
     )
   )
 
   cat('\n')
 
   cli::cli_h3(paste("Timed events: ",
-                   "{.field {TOSCA:::get_number_of_cna(x)}} CNAs {.field {TOSCA:::get_possible_dormancy(x)}} dormancy",
-                   "{.field {TOSCA:::get_driver(x)}} Drivers altering the mutation rate"))
+                   "{.field { get_number_of_cna(x)}} CNAs {.field { get_possible_dormancy(x)}} dormancy",
+                   "{.field { get_driver(x)}} Drivers altering the mutation rate"))
 
   cat("\n")
   ## Print summary of the clinical history
@@ -82,7 +82,7 @@ print.TOSCA <- function(x, ...) {
     #cat("--- End Diagnostics ---\n")
 
     cat("\n--- Posterior Predictive Checks ---\n")
-    print.data.frame(TOSCA:::check_ppc(x))
+    print.data.frame( check_ppc(x))
 
     cat("\n--- Inference summary ---\n")
     print.data.frame(TOSCA::get_fit_summary(x))

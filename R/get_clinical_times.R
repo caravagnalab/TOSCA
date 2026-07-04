@@ -15,7 +15,7 @@ get_start_therapy = function(x, class= "Mutagenic"){
     starts = x$Input$Therapies %>% dplyr::filter(Class==class)
   if (nrow(starts) >0){
     starts = starts %>% dplyr::arrange(as.Date(Start)) %>% dplyr::pull(Start)
-    return(unname(sapply(starts, TOSCA:::convert_real_date, x = x)) %>% unlist())
+    return(unname(sapply(starts,   convert_real_date, x = x)) %>% unlist())
   }else{
     return(starts = starts %>% dplyr::arrange(as.Date(Start)) %>% dplyr::pull(Start) %>% as.double())
   }
@@ -29,7 +29,7 @@ get_end_therapy = function(x, class= "Mutagenic"){
   starts = x$Input$Therapies %>% dplyr::filter(Class %in% class)
   if (nrow(starts) >0){
     starts = starts %>% dplyr::arrange(as.Date(Start)) %>% dplyr::pull(End)
-    return(unname(sapply(starts, TOSCA:::convert_real_date, x=x)) %>% unlist())
+    return(unname(sapply(starts,   convert_real_date, x=x)) %>% unlist())
   }else{
     return(starts = starts %>% dplyr::arrange(as.Date(Start)) %>% dplyr::pull(End)%>% as.double())
   }
@@ -50,13 +50,13 @@ get_therapy_class_index = function(x, class= "Mutagenic"){
 get_sample = function(x, sample=1){
   if (nrow(x$Input$Samples) > 2) sample = sample +1
   samples = x$Input$Samples %>% dplyr::arrange(as.Date(Date)) %>% dplyr::pull(Date)
-  TOSCA:::convert_real_date(x, samples[sample])
+ convert_real_date(x, samples[sample])
 }
 
 get_max_th = function(x){
   starts = x$Input$Therapies %>% dplyr::arrange(as.Date(Start)) %>%
     dplyr::distinct(Name, .keep_all = TRUE) %>% dplyr::pull(Start)
-  TOSCA:::convert_real_date(x, starts[length(starts)])
+ convert_real_date(x, starts[length(starts)])
 }
 
 get_max_th_dormancy = function(x){
@@ -64,9 +64,9 @@ get_max_th_dormancy = function(x){
     dplyr::distinct(Name, .keep_all = TRUE) #%>% dplyr::pull(Start)
   if (nrow(starts>0)){
     starts = starts %>% dplyr::pull(Start)
-    TOSCA:::convert_real_date(x, starts[length(starts)])
+ convert_real_date(x, starts[length(starts)])
     }else{
-      get_sample(x,2)
+ get_sample(x,2)
     }
 }
 
@@ -117,7 +117,7 @@ get_first_clinical_event = function(x){
   earliest_therapy = x$Input$Therapies %>% dplyr::arrange(as.Date(Start, format = "%Y-%m-%d")) %>% pull(Start)
   earliest_therapy = earliest_therapy[1]
   early = min(c(ealiest_sample, earliest_therapy))
-  TOSCA:::convert_real_date(x = x, date = early)
+ convert_real_date(x = x, date = early)
 }
 
 # Get first therapy after chemo (FAC) : Upper bound della dormancy, la terapia coincidente con la dormancy che finisce per prima
@@ -130,7 +130,7 @@ get_fac = function(x){
   therapies_after_chemo = therapies_after_chemo %>% dplyr::filter(!(Name %in% therapies_before_chemo_names))
   therapies_after_chemo = therapies_after_chemo %>% dplyr::group_by(Name) %>% dplyr::filter(Start == max(Start)) %>% dplyr::arrange(Start) %>%
     dplyr::pull(End)
-  TOSCA:::convert_real_date(x, therapies_after_chemo[1])
+ convert_real_date(x, therapies_after_chemo[1])
 }
 
 

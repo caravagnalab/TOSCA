@@ -51,11 +51,11 @@
 # }
 #
 # get_n_clock = function(x){
-#   get_mutation(x, name="m_clock", type="relapse", index=NA, source=NA) %>% length()
+# get_mutation(x, name="m_clock", type="relapse", index=NA, source=NA) %>% length()
 # }
 #
 # get_n_step = function(x){
-#   get_mutation(x, name="m_th", type=NA, index=NA, source="step", coeff=NA) %>% length()
+# get_mutation(x, name="m_th", type=NA, index=NA, source="step", coeff=NA) %>% length()
 # }
 
 

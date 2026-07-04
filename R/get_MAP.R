@@ -49,14 +49,14 @@ get_fit_summary = function(x, parameter=NULL,
   summary = summary %>% dplyr::filter(variable %in% vars_of_interest) %>% select(variable, median, mean, rhat, ess_bulk)
 
   quantiles_df = lapply(vars_of_interest, function(f){
-      q = TOSCA:::get_inferred_parameters(x) %>% pull(f) %>% quantile(probs = c(quantiles[1]/100, quantiles[2]/100))
+      q = get_inferred_parameters(x) %>% pull(f) %>% quantile(probs = c(quantiles[1]/100, quantiles[2]/100))
       q = data.frame("variable" = f,
                  "q1" = q[[paste0(quantiles[1],"%")]],
                  "q2" = q[[paste0(quantiles[2],"%")]]
                  )
       if (f %in% timing_vars){
-        q = q %>% dplyr::mutate(q1 = TOSCA:::convert_date_real(x=x, date = q1),
-                                q2 = TOSCA:::convert_date_real(x=x, date = q2))
+        q = q %>% dplyr::mutate(q1 = convert_date_real(x=x, date = q1),
+                                q2 = convert_date_real(x=x, date = q2))
       }
       colnames(q) = c("variable", paste0("q",quantiles[1]), paste0("q",quantiles[2]))
       q
@@ -67,7 +67,7 @@ get_fit_summary = function(x, parameter=NULL,
   convert_names_par = function(x, n){
     if (grepl("mu_th_step",n)){
       index = strsplit(strsplit(n, "\\[")[[1]][2], "\\]")[[1]][1]
-      paste0("mu_",TOSCA:::get_name_mu_step(x, as.integer(index)))
+      paste0("mu_", get_name_mu_step(x, as.integer(index)))
     }else{
       n
     }
@@ -78,7 +78,7 @@ get_fit_summary = function(x, parameter=NULL,
     if (grepl("m_th_step",n) | grepl("m_alpha",n) | grepl("m_beta",n)){
       n1 = strsplit(strsplit(n, "\\[")[[1]][1], "_rep")[[1]][1]
       index = strsplit(strsplit(n, "\\[")[[1]][2], "\\]")[[1]][1]
-      TOSCA:::get_original_mutation_name(x, n1, as.integer(index))
+ get_original_mutation_name(x, n1, as.integer(index))
     }else{
       strsplit(n, "_rep")[[1]][1]
     }
@@ -87,10 +87,10 @@ get_fit_summary = function(x, parameter=NULL,
 
   summary = summary %>%
     dplyr::mutate(
-      mean = ifelse(variable %in% timing_vars, TOSCA:::convert_date_real(x=x, date = mean), mean),
-      median = ifelse(variable %in% timing_vars, TOSCA:::convert_date_real(x=x, date = median), median))
-      #q5 = ifelse(variable %in% timing_vars, TOSCA:::convert_date_real(x=x, date = q5), q5),
-      #q95 = ifelse(variable %in% timing_vars, TOSCA:::convert_date_real(x=x, date = q95), q95))
+      mean = ifelse(variable %in% timing_vars, convert_date_real(x=x, date = mean), mean),
+      median = ifelse(variable %in% timing_vars, convert_date_real(x=x, date = median), median))
+      #q5 = ifelse(variable %in% timing_vars, convert_date_real(x=x, date = q5), q5),
+      #q95 = ifelse(variable %in% timing_vars, convert_date_real(x=x, date = q95), q95))
   quantiles_df$variable <- ifelse(quantiles_df$variable %in% names(new_names_par),
                              new_names_par[quantiles_df$variable],
                              quantiles_df$variable)
@@ -112,13 +112,13 @@ get_fit_summary = function(x, parameter=NULL,
 
   if (!is.null(parameter)){
     if (!is.null(cna_length)) {
-      index = TOSCA:::get_index_from_cna_length(x, cna_length)
+      index = get_index_from_cna_length(x, cna_length)
       parameter = paste0(parameter, "[", index,"]")
     }
     if (!is.null(drug_name)) {
       parameter = paste0("mu_", drug_name)
       }
-    #index = TOSCA:::get_index_from_drug_name(x, drug_name)
+    #index = get_index_from_drug_name(x, drug_name)
     #if (!is.null(cna_length) | !is.null(cna_length)) parameter = paste0(parameter, "[", index,"]")
     summary = summary %>% dplyr::filter(variable == parameter)
   }
@@ -141,7 +141,7 @@ get_fit_summary = function(x, parameter=NULL,
 #' data("exampleFit")
 #' days_from(exampleFit, parameter = "t_cna", from = "2010-01-04", cna_length = 4.5e+08, quantiles=c(5, 95))
 days_from = function(x, parameter, from, cna_length=NULL, quantiles = c(5,95)){
-  #TOSCA:::get_index_from_cna_length(x, cna_length)
+  # get_index_from_cna_length(x, cna_length)
   from_chosen_date = function(f) as.Date(f) - as.Date(from)
 
   get_fit_summary(x=x, parameter=parameter, cna_length=cna_length, quantiles=quantiles) %>%
@@ -152,16 +152,16 @@ days_from = function(x, parameter, from, cna_length=NULL, quantiles = c(5,95)){
 
 # get_MAP_t_eca = function(x, map = "mean"){
 #   if(map=="mean") map = mean(x$Fit$posterior$t_eca) else map = median(x$Fit$posterior$t_eca)
-#   TOSCA:::convert_date_real(date = map, x = x)
+# convert_date_real(date = map, x = x)
 # }
 # get_MAP_t_cna = function(x, index=NA, map = "mean"){
 #   if (is.na(index)) var="t_cna" else var = paste0("t_cna[",index,"]")
 #   if(map=="mean") map = mean(x$Fit$posterior[[var]]) else map = median(x$Fit$posterior[[var]])
-#   TOSCA:::convert_date_real(date = map, x = x)
+# convert_date_real(date = map, x = x)
 # }
 # get_MAP_t_mrca = function(x, map = "mean"){
 #   if(map=="mean") map = mean(x$Fit$posterior$t_mrca) else map = median(x$Fit$posterior$t_mrca)
-#   TOSCA:::convert_date_real(date = map, x = x)
+# convert_date_real(date = map, x = x)
 # }
 # get_MAP_growth_rate = function(x, map = "mean"){
 #   if(map=="mean") map = mean(x$Fit$posterior$omega) else map = median(x$Fit$posterior$omega)

@@ -10,7 +10,7 @@ check_clinical_input = function(clinical_input){
   if ("Date" %in% colnames(clinical_input)){
     for (d in 1:nrow(clinical_input)){
       #print(d)
-      if (!TOSCA:::check_valid_date(clinical_input$Date[d])){
+      if (! check_valid_date(clinical_input$Date[d])){
         stop("Invalid date format. Date format must be: yyyy-mm-dd")
       }
     }
@@ -46,7 +46,7 @@ check_genomic_input = function(mutations){
   if (class(mutations$Name) != "character"){stop("Mutation names must be strings")}
   if (class(mutations$Length) != "numeric"){stop("Genome segments lengths must be integer numbers")}
   for (k in 1:nrow(mutations)){
-    if (!TOSCA:::check_valid_karyotype(mutations$Karyotype[k])) stop(paste0("Invalid karyotype: ", k))
+    if (! check_valid_karyotype(mutations$Karyotype[k])) stop(paste0("Invalid karyotype: ", k))
   }
   mutation_types = c("clock-like primary", "clock-like relapse", "alpha", "beta", "driver")
   non_standard_mutations = mutations$Type[!(mutations$Type %in% mutation_types)]
@@ -201,7 +201,7 @@ get_therapies_ordered = function(x){
 }
 
 get_clinical_history_length = function(x){
-  days = as.Date(TOSCA:::get_second_sample_date(x)) - as.Date(TOSCA:::get_first_sample_date(x))
+  days = as.Date( get_second_sample_date(x)) - as.Date( get_first_sample_date(x))
   years = as.integer((days / 365))
   months = as.integer((days - as.integer((days / 365))*365)/30)
   days =  as.integer(days - as.integer((days / 365))*365 - months*30)

@@ -6,9 +6,9 @@
 #' @return dataframe with columns: name, the name of the mutation cluster, pass: whether the ppc test was passed, i.e. the real number of mutations falls within 1 sd from the mean of the posterior predictive distribution
 check_ppc = function(x){
 
-  posterior = TOSCA:::get_inferred_parameters(x)#x$tosca_fit$posterior
+  posterior = get_inferred_parameters(x)#x$tosca_fit$posterior
   m_rep_draws = colnames(posterior)[grepl('_rep', colnames(posterior))]
-  training_data = TOSCA:::get_inference_data(x,
+  training_data = get_inference_data(x,
                                      model = x$Fit$model_info$model_name,
                                      #fixed_omega = x$tosca_fit$model_info$fixed_omega,
                                      #fixed_mu = x$tosca_fit$model_info$fixed_mu,
@@ -35,7 +35,7 @@ check_ppc = function(x){
           # cat(paste0(v, '_', i,':'))
           # cat(sprintf("Approximate posterior predictive coverage: %.1f%%\n", coverage * 100))
           # cat('\n')
-          original_name = TOSCA:::get_original_mutation_name(x, name = v, index = i)
+          original_name = get_original_mutation_name(x, name = v, index = i)
           ppc_df = rbind(ppc_df,
                          data.frame(
                            "name" = original_name,
@@ -57,7 +57,7 @@ check_ppc = function(x){
             # cat(paste0(v, '_', i,':'))
             # cat(sprintf("Approximate posterior predictive coverage: %.1f%%\n", coverage * 100))
             # cat('\n')
-            original_name = TOSCA:::get_original_mutation_name(x, name = v, index = i)
+            original_name = get_original_mutation_name(x, name = v, index = i)
             ppc_df = rbind(ppc_df,
                            data.frame(
                              "name" = original_name,
@@ -76,7 +76,7 @@ check_ppc = function(x){
         # cat(sprintf("Approximate posterior predictive coverage: %.1f%%\n", coverage * 100))
         # cat('\n')
 
-        original_name = TOSCA:::get_original_mutation_name(x, name = v, index = NA)
+        original_name = get_original_mutation_name(x, name = v, index = NA)
 
         ppc_df = rbind(ppc_df,
                        data.frame(
@@ -108,7 +108,7 @@ check_ppc = function(x){
 #' @export
 plot_ppc_single_mut = function(x, mut1_real, mut2_real, rep_name1, rep_name2){
 
-  estimates = TOSCA:::get_inferred_parameters(x)
+  estimates = get_inferred_parameters(x)
   # mut1_real = get_mutation(x, mut1[1], mut1[2], mut1[3])
   # mut2_real = get_mutation(x, mut2[1], mut2[2], mut2[3])
   #
@@ -121,8 +121,8 @@ plot_ppc_single_mut = function(x, mut1_real, mut2_real, rep_name1, rep_name2){
   n2 = strsplit(rep_name2, "_rep")[[1]][1]
   if (grepl("\\[", rep_name1)) index1 = strsplit(strsplit(rep_name1, "\\[")[[1]][2], "\\]")[[1]][1] else index1 = NA
   if (grepl("\\[", rep_name2)) index2 = strsplit(strsplit(rep_name2, "\\[")[[1]][2], "\\]")[[1]][1] else index2 = NA
-  original_name_1 = TOSCA:::get_original_mutation_name(x, n1, as.integer(index1))
-  original_name_2 = TOSCA:::get_original_mutation_name(x, n2, index2)
+  original_name_1 = get_original_mutation_name(x, n1, as.integer(index1))
+  original_name_2 = get_original_mutation_name(x, n2, index2)
 
   ppc = ppc %>%
     dplyr::rename('m_rep_1' = rep_name1,
@@ -133,7 +133,7 @@ plot_ppc_single_mut = function(x, mut1_real, mut2_real, rep_name1, rep_name2){
 
   ggplot2::ggplot(ppc,ggplot2::aes(m_rep_1, m_rep_2, color= pp, alpha = n), size=.05) +
     ggplot2::geom_point() +
-    my_ggplot_theme() +
+ my_ggplot_theme() +
     ggplot2::scale_color_gradient(
       high = "goldenrod",
       low = "purple4"
@@ -181,9 +181,9 @@ plot_ppc_single_mut = function(x, mut1_real, mut2_real, rep_name1, rep_name2){
 #' plot_ppc(exampleFit)
 plot_ppc = function(x){
 
-  posterior = TOSCA:::get_inferred_parameters(x)
+  posterior = get_inferred_parameters(x)
   m_rep_draws = colnames(posterior)[grepl('_rep', colnames(posterior))]
-  training_data = TOSCA:::get_inference_data(x, model = x$Fit$model_info$model_name,
+  training_data = get_inference_data(x, model = x$Fit$model_info$model_name,
                                      #fixed_omega = x$tosca_fit$model_info$fixed_omega,
                                      #fixed_mu = x$tosca_fit$model_info$fixed_mu,
                                      dormancy = x$Fit$model_info$dormancy)
@@ -219,7 +219,7 @@ plot_ppc = function(x){
             if (rep_name2 == "m_th_step_rep") rep_name2 = "m_th_step_rep[1]"
             #}
 
-            ppc_plot = TOSCA:::plot_ppc_single_mut(x, true_value1, true_value2, rep_name1, rep_name2)
+            ppc_plot = plot_ppc_single_mut(x, true_value1, true_value2, rep_name1, rep_name2)
             ppc_plot_list[[length(ppc_plot_list)+1]] = ppc_plot
 
 
@@ -229,7 +229,7 @@ plot_ppc = function(x){
               for (i in 1:length(true_value1)){
                 rep_name1 = paste0(v1,"_rep[",i,"]")
                 rep_name2 = paste0(v2, "_rep")
-                ppc_plot = TOSCA:::plot_ppc_single_mut(x, true_value1[i], true_value2, rep_name1, rep_name2)
+                ppc_plot = plot_ppc_single_mut(x, true_value1[i], true_value2, rep_name1, rep_name2)
                 #mut1_real, mut2_real, rep_name1, rep_name2
                 ppc_plot_list[[length(ppc_plot_list)+1]] = ppc_plot
               }
@@ -239,7 +239,7 @@ plot_ppc = function(x){
               for (i in 1:length(true_value2)){
                 rep_name2 = paste0(v2,"_rep[",i,"]")
                 rep_name1 = paste0(v1, "_rep")
-                ppc_plot = TOSCA:::plot_ppc_single_mut(x, true_value1, true_value2[i], rep_name1, rep_name2)
+                ppc_plot = plot_ppc_single_mut(x, true_value1, true_value2[i], rep_name1, rep_name2)
                 ppc_plot_list[[length(ppc_plot_list)+1]] = ppc_plot
               }
             }

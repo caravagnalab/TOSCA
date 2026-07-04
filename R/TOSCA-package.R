@@ -12,7 +12,7 @@
 #' @importFrom grDevices colors
 #' @importFrom utils globalVariables
 #' @importFrom posterior as_draws_df
-#' @importFrom rlang .data
+#' @importFrom rlang .data %||%
 #' @importFrom scales identity_pal
 #' @importFrom ggplot2 draw_key_point draw_key_polygon
 #' @importFrom patchwork plot_layout
