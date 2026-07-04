@@ -55,6 +55,15 @@
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
 <dd><p>TOSCA obj</p></dd>
 
+
+<dt id="arg-days-from">days_from<a class="anchor" aria-label="anchor" href="#arg-days-from"></a></dt>
+<dd><p>date from which to compute the distance from for times. If
+<code>NULL</code>, defaults to the earliest sample date.</p></dd>
+
+
+<dt id="arg-event-name">event_name<a class="anchor" aria-label="anchor" href="#arg-event-name"></a></dt>
+<dd><p>label for the reference date marker</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -64,9 +73,20 @@
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"exampleFit"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="plot_timing.html">plot_timing</a></span><span class="op">(</span><span class="va">exampleFit</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">plot_timing_days</span><span class="op">(</span><span class="va">exampleFit</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>plot_timing_days() is deprecated; use plot_timing(x, days_from = ..., event_name = ...) instead.</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Dropping 'draws_df' class as required metadata was removed.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> No id variables; using all as measure variables</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Don't know how to automatically pick scale for object of type <span style="color: #0000BB;">&lt;difftime&gt;</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Defaulting to continuous.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Don't know how to automatically pick scale for object of type <span style="color: #0000BB;">&lt;difftime&gt;</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Defaulting to continuous.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Don't know how to automatically pick scale for object of type <span style="color: #0000BB;">&lt;difftime&gt;</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Defaulting to continuous.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Don't know how to automatically pick scale for object of type <span style="color: #0000BB;">&lt;difftime&gt;</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Defaulting to continuous.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Don't know how to automatically pick scale for object of type <span style="color: #0000BB;">&lt;difftime&gt;</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Defaulting to continuous.</span>
 <span class="r-plt img"><img src="plot_timing_days-1.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>

@@ -5,7 +5,7 @@ Plot clinical timeline + posterior times with histogram
 ## Usage
 
 ``` r
-plot_timing(x)
+plot_timing(x, days_from = NULL, event_name = NULL)
 ```
 
 ## Arguments
@@ -13,6 +13,16 @@ plot_timing(x)
 - x:
 
   TOSCA obj
+
+- days_from:
+
+  optional reference date (string, "YYYY-mm-dd"); if given, the x-axis
+  is expressed as days from this date instead of calendar dates.
+
+- event_name:
+
+  label for the reference date marker, used only when `days_from` is
+  provided.
 
 ## Value
 
