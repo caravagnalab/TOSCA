@@ -41,6 +41,7 @@ The mutation rate $\mu_{\text{clock}}$ governs mutation accumulation under clock
 
 ```{r, warning=FALSE, message=FALSE}
 library(TOSCA)
+library(dplyr)
 data("UPN06")
 
 UPN06$Input$Parameters %>% filter(Name == "mu_clock")
