@@ -26,8 +26,6 @@ days_from(x, parameter, from, cna_length = NULL, quantiles = c(5, 95))
 
   if the inferred date refers to a CNA, the length of the CNA
 
-- quantiles:
-
 ## Value
 
 the distance in days between an arbitrary date (parameter from) and a

@@ -55,13 +55,21 @@ TOSCA object
 ``` r
 library(TOSCA)
 library(dplyr)
+#> 
+#> Attaching package: ‘dplyr’
+#> The following objects are masked from ‘package:stats’:
+#> 
+#>     filter, lag
+#> The following objects are masked from ‘package:base’:
+#> 
+#>     intersect, setdiff, setequal, union
 library(ggplot2)
 data("exampleData_CNA")
-mutations = exampleData_CNA$Mutations
-parameters = exampleData_CNA$Parameters
-samples = exampleData_CNA$Samples
-therapies = exampleData_CNA$Therapies
+mutations = exampleData_CNA$Input$Mutations
+parameters = exampleData_CNA$Input$Parameters
+samples = exampleData_CNA$Input$Samples
+therapies = exampleData_CNA$Input$Therapies
 
 x = init(mutations=mutations, samples=samples, therapies=therapies, parameters=parameters)
-#> Error in init(mutations = mutations, samples = samples, therapies = therapies,     parameters = parameters): Input must be a data.frame.
+#> Warning: Non-standard mutation type(s): Drug 1 , Drug 2. If therapy-associated, ensure the name matches the corresponding entry in the Therapies dataframe. Valid reserved types: clock-like primary , clock-like relapse , alpha , beta , driver
 ```

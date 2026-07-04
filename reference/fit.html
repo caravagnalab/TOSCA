@@ -23,8 +23,10 @@
     <li><a class="dropdown-item" href="../articles/3.%20Running%20the%20inference.html">3. Running the inference</a></li>
     <li><a class="dropdown-item" href="../articles/4.%20Visualising%20the%20results.html">4. Visualising the results</a></li>
   </ul></li>
+<li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/caravagnalab/TOSCA/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul></div>
 
 
@@ -33,7 +35,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Infer the timing of the events of interest fitting the appropriate TOSCA model</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/caravagnalab/TOSCA/blob/main/R/fit.R" class="external-link"><code>R/fit.R</code></a></small>
       <div class="d-none name"><code>fit.Rd</code></div>
     </div>
 
@@ -133,22 +135,26 @@
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://aliceantonello.github.io/TOSCA/" class="external-link">TOSCA</a></span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
+<span class="r-in"><span><span class="co"># Fitting requires cmdstanr and a working CmdStan installation, and runs a</span></span></span>
+<span class="r-in"><span><span class="co"># full MCMC (slow), so this example is not executed by R CMD check.</span></span></span>
+<span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://caravagnalab.github.io/TOSCA/">TOSCA</a></span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"exampleData_CNA"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">mutations</span> <span class="op">=</span> <span class="va">exampleData_CNA</span><span class="op">$</span><span class="va">Mutations</span></span></span>
-<span class="r-in"><span><span class="va">parameters</span> <span class="op">=</span> <span class="va">exampleData_CNA</span><span class="op">$</span><span class="va">Parameters</span></span></span>
-<span class="r-in"><span><span class="va">samples</span> <span class="op">=</span> <span class="va">exampleData_CNA</span><span class="op">$</span><span class="va">Samples</span></span></span>
-<span class="r-in"><span><span class="va">therapies</span> <span class="op">=</span> <span class="va">exampleData_CNA</span><span class="op">$</span><span class="va">Therapies</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">mutations</span> <span class="op">=</span> <span class="va">exampleData_CNA</span><span class="op">$</span><span class="va">Input</span><span class="op">$</span><span class="va">Mutations</span></span></span>
+<span class="r-in"><span><span class="va">parameters</span> <span class="op">=</span> <span class="va">exampleData_CNA</span><span class="op">$</span><span class="va">Input</span><span class="op">$</span><span class="va">Parameters</span></span></span>
+<span class="r-in"><span><span class="va">samples</span> <span class="op">=</span> <span class="va">exampleData_CNA</span><span class="op">$</span><span class="va">Input</span><span class="op">$</span><span class="va">Samples</span></span></span>
+<span class="r-in"><span><span class="va">therapies</span> <span class="op">=</span> <span class="va">exampleData_CNA</span><span class="op">$</span><span class="va">Input</span><span class="op">$</span><span class="va">Therapies</span></span></span>
+<span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">x</span> <span class="op">=</span> <span class="fu"><a href="init.html">init</a></span><span class="op">(</span>mutations<span class="op">=</span><span class="va">mutations</span>, samples<span class="op">=</span><span class="va">samples</span>, therapies<span class="op">=</span><span class="va">therapies</span>, parameters<span class="op">=</span><span class="va">parameters</span><span class="op">)</span></span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in init(mutations = mutations, samples = samples, therapies = therapies,     parameters = parameters):</span> Input must be a data.frame.</span>
 <span class="r-in"><span><span class="va">fit</span> <span class="op">=</span> <span class="fu">TOSCA</span><span class="fu">::</span><span class="fu">fit</span><span class="op">(</span><span class="va">x</span>, model_name<span class="op">=</span><span class="st">'CNA'</span>,</span></span>
 <span class="r-in"><span>                 n_iterations <span class="op">=</span> <span class="fl">10000</span>,</span></span>
 <span class="r-in"><span>                 n_chains <span class="op">=</span> <span class="fl">4</span>,</span></span>
 <span class="r-in"><span>                 warm_up <span class="op">=</span> <span class="fl">5000</span><span class="op">)</span></span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> object 'x' not found</span>
+<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

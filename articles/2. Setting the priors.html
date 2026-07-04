@@ -44,11 +44,13 @@
     <li><a class="dropdown-item" href="../articles/4.%20Visualising%20the%20results.html">4. Visualising the results</a></li>
   </ul>
 </li>
+<li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/caravagnalab/TOSCA/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
 </div>
 
@@ -64,7 +66,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>2. Setting the priors</h1>
             
       
-
+      <small class="dont-index">Source: <a href="https://github.com/caravagnalab/TOSCA/blob/main/vignettes/2.%20Setting%20the%20priors.Rmd" class="external-link"><code>vignettes/2. Setting the priors.Rmd</code></a></small>
       <div class="d-none name"><code>2. Setting the priors.Rmd</code></div>
     </div>
 
@@ -138,7 +140,8 @@ inference. If both samples show non-clock-like signature activity, use
 the sample that appears monoclonal and scale the MOBSTER estimate by the
 SBS1+SBS5 exposure in the tail mutations. For UPN06:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://aliceantonello.github.io/TOSCA/" class="external-link">TOSCA</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://caravagnalab.github.io/TOSCA/">TOSCA</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"UPN06"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">UPN06</span><span class="op">$</span><span class="va">Input</span><span class="op">$</span><span class="va">Parameters</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">Name</span> <span class="op">==</span> <span class="st">"mu_clock"</span><span class="op">)</span></span>

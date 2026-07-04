@@ -32,7 +32,7 @@ plot_ppc(exampleFit)
 #> Warning: Using `size` aesthetic for lines was deprecated in ggplot2 3.4.0.
 #> ℹ Please use `linewidth` instead.
 #> ℹ The deprecated feature was likely used in the TOSCA package.
-#>   Please report the issue to the authors.
+#>   Please report the issue at <https://github.com/caravagnalab/TOSCA/issues>.
 #> Warning: Dropping 'draws_df' class as required metadata was removed.
 #> Warning: Arguments in `...` must be used.
 #> ✖ Problematic argument:
@@ -63,99 +63,4 @@ plot_ppc(exampleFit)
 #> ✖ Problematic argument:
 #> • size = 0.05
 #> ℹ Did you misspell an argument name?
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
 ```

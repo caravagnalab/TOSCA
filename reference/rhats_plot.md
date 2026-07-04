@@ -14,8 +14,6 @@ rhats_plot(x, parameters = NULL)
 
   TOSCA object
 
-- parameters:
-
 ## Value
 
 plot

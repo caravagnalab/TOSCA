@@ -28,34 +28,7 @@ plot_prior_vs_posterior(exampleFit)
 #> Warning: The dot-dot notation (`..density..`) was deprecated in ggplot2 3.4.0.
 #> ℹ Please use `after_stat(density)` instead.
 #> ℹ The deprecated feature was likely used in the TOSCA package.
-#>   Please report the issue to the authors.
+#>   Please report the issue at <https://github.com/caravagnalab/TOSCA/issues>.
 #> Warning: Dropping 'draws_df' class as required metadata was removed.
 #> Warning: Dropping 'draws_df' class as required metadata was removed.
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
-#> Warning: font family 'Times New Roman' not found in PostScript font database
 ```
