@@ -2,10 +2,12 @@
 <url><loc>https://caravagnalab.github.io/TOSCA/404.html</loc></url>
 <url><loc>https://caravagnalab.github.io/TOSCA/LICENSE-text.html</loc></url>
 <url><loc>https://caravagnalab.github.io/TOSCA/LICENSE.html</loc></url>
-<url><loc>https://caravagnalab.github.io/TOSCA/articles/1. Input data and required pre-processing.html</loc></url>
-<url><loc>https://caravagnalab.github.io/TOSCA/articles/2. Setting the priors.html</loc></url>
-<url><loc>https://caravagnalab.github.io/TOSCA/articles/3. Running the inference.html</loc></url>
-<url><loc>https://caravagnalab.github.io/TOSCA/articles/4. Visualising the results.html</loc></url>
+<url><loc>https://caravagnalab.github.io/TOSCA/articles/0-overview.html</loc></url>
+<url><loc>https://caravagnalab.github.io/TOSCA/articles/1-input-data-and-required-pre-processing.html</loc></url>
+<url><loc>https://caravagnalab.github.io/TOSCA/articles/2-setting-the-priors.html</loc></url>
+<url><loc>https://caravagnalab.github.io/TOSCA/articles/3-running-the-inference.html</loc></url>
+<url><loc>https://caravagnalab.github.io/TOSCA/articles/4-visualising-the-results.html</loc></url>
+<url><loc>https://caravagnalab.github.io/TOSCA/articles/5-case-study-glioblastoma.html</loc></url>
 <url><loc>https://caravagnalab.github.io/TOSCA/articles/index.html</loc></url>
 <url><loc>https://caravagnalab.github.io/TOSCA/authors.html</loc></url>
 <url><loc>https://caravagnalab.github.io/TOSCA/index.html</loc></url>
