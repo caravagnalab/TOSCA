@@ -39,12 +39,4 @@ plot_timing_days(exampleFit)
 #> No id variables; using all as measure variables
 #> Don't know how to automatically pick scale for object of type <difftime>.
 #> Defaulting to continuous.
-#> Don't know how to automatically pick scale for object of type <difftime>.
-#> Defaulting to continuous.
-#> Don't know how to automatically pick scale for object of type <difftime>.
-#> Defaulting to continuous.
-#> Don't know how to automatically pick scale for object of type <difftime>.
-#> Defaulting to continuous.
-#> Don't know how to automatically pick scale for object of type <difftime>.
-#> Defaulting to continuous.
 ```
