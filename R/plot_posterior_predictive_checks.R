@@ -109,13 +109,7 @@ check_ppc = function(x){
 plot_ppc_single_mut = function(x, mut1_real, mut2_real, rep_name1, rep_name2){
 
   estimates = get_inferred_parameters(x)
-  # mut1_real = get_mutation(x, mut1[1], mut1[2], mut1[3])
-  # mut2_real = get_mutation(x, mut2[1], mut2[2], mut2[3])
-  #
-  # rep_name1 = paste0(mut1[1], "_rep")
-  # rep_name2 = paste0(mut2[1], "_rep")
-
-  ppc = estimates %>% dplyr::select(rep_name1,rep_name2)
+  ppc = estimates %>% dplyr::select(rep_name1, rep_name2)
 
   n1 = strsplit(rep_name1, "_rep")[[1]][1]
   n2 = strsplit(rep_name2, "_rep")[[1]][1]
@@ -124,48 +118,26 @@ plot_ppc_single_mut = function(x, mut1_real, mut2_real, rep_name1, rep_name2){
   original_name_1 = get_original_mutation_name(x, n1, as.integer(index1))
   original_name_2 = get_original_mutation_name(x, n2, index2)
 
-  ppc = ppc %>%
-    dplyr::rename('m_rep_1' = rep_name1,
-                  'm_rep_2' = rep_name2) %>%
-    dplyr::mutate(pp = (abs(m_rep_1 - mut1_real) + abs(m_rep_1 - mut2_real) )) %>%
-    dplyr::group_by(m_rep_1, m_rep_2, pp) %>%
-    dplyr::summarise(n = n())
+  ppc = ppc %>% dplyr::rename('m_rep_1' = rep_name1, 'm_rep_2' = rep_name2)
 
-  ggplot2::ggplot(ppc,ggplot2::aes(m_rep_1, m_rep_2, color= pp, alpha = n), size=.05) +
-    ggplot2::geom_point() +
- my_ggplot_theme() +
-    ggplot2::scale_color_gradient(
-      high = "goldenrod",
-      low = "purple4"
-    )+
+  # Joint (2D) posterior predictive density, binned rather than plotted as
+  # raw overlapping points -- a real, legended density encoding instead of
+  # thousands of overplotted draws. The observed pair is marked with a red
+  # point (labeled "Observed" in the legend) and a dashed crosshair.
+  ggplot2::ggplot(ppc, ggplot2::aes(m_rep_1, m_rep_2)) +
+    ggplot2::geom_bin2d(bins = 30) +
+    ggplot2::scale_fill_gradient(name = "Posterior\npredictive\ndraws", low = "grey85", high = "#3C5488FF") +
+    ggplot2::geom_vline(xintercept = mut1_real, color = "#E64B35FF", linetype = "dashed", linewidth = .5) +
+    ggplot2::geom_hline(yintercept = mut2_real, color = "#E64B35FF", linetype = "dashed", linewidth = .5) +
     ggplot2::geom_point(
-      data =
-        data.frame(x = mut1_real, y = mut2_real),
-      ggplot2::aes(x = x, y = y),
-      inherit.aes = FALSE,
-      color = 'indianred3',
-      size = 3,
-      alpha = 1
+      data = data.frame(x = mut1_real, y = mut2_real, lab = "Observed"),
+      ggplot2::aes(x = x, y = y, shape = lab),
+      inherit.aes = FALSE, color = "#E64B35FF", size = 3
     ) +
-    ggplot2::geom_vline(
-      xintercept = mut1_real,
-      color = 'indianred3',
-      linetype = 'dashed',
-      size = .5
-    ) +
-    ggplot2::geom_hline(
-      yintercept = mut2_real,
-      color = 'indianred3',
-      linetype = 'dashed',
-      size = .5
-    ) +
-    ggplot2::ylab(bquote(.(rlang::sym('m'))['cl'])) +
-    ggplot2::scale_alpha(range = c(.5, 1)) +
-    ggplot2::guides(
-      fill = 'none',
-      alpha = 'none'
-    ) + ggplot2::xlab(original_name_1) + ggplot2::ylab(original_name_2)+
-    ggplot2::theme(legend.position = "none")
+    ggplot2::scale_shape_manual(name = NULL, values = c("Observed" = 16)) +
+    ggplot2::xlab(original_name_1) + ggplot2::ylab(original_name_2) +
+ my_ggplot_theme() +
+    ggplot2::theme(legend.position = "right", legend.key.size = ggplot2::unit(0.4, "cm"))
 
 }
 

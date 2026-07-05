@@ -42,7 +42,9 @@ plot_timing = function(x, days_from = NULL, event_name = NULL)
       inherit.aes = FALSE, bins = 150
     )
   ymax = max(ggplot2::ggplot_build(hist_only)$data[[1]]$y)
-  ylab_pos = 0.1 * ymax
+  # labels sit well above the tallest bar (not just a small fraction of it),
+  # with headroom reserved above via scale_y_continuous(expand=...) below
+  ylab_pos = ymax * 1.18
 
   posterior_plot = ggplot2::ggplot()
 
@@ -86,7 +88,7 @@ plot_timing = function(x, days_from = NULL, event_name = NULL)
     ggplot2::geom_histogram(
       data = timing_estimates %>% dplyr::rename(Date = value),
       ggplot2::aes(Date, fill = color, y = ..density..),
-      inherit.aes = FALSE, bins = 150, color = "black"
+      inherit.aes = FALSE, bins = 150, color = "white", linewidth = 0.12
     ) +
     ggplot2::geom_point(
       data = endpoints,
@@ -94,6 +96,12 @@ plot_timing = function(x, days_from = NULL, event_name = NULL)
       inherit.aes = FALSE, size = 3
     )
 
+  # Combine sample-date endpoints and (if present) the days_from reference
+  # point into ONE label layer below, so ggrepel can push them apart from
+  # each other and draw its own leader line to wherever it ends up placing
+  # each label (rather than a separately-drawn segment that could miss the
+  # label once ggrepel moved it).
+  label_df = endpoints %>% dplyr::transmute(Date = Date, Name = Name)
   if (shifted) {
     posterior_plot = posterior_plot +
       ggplot2::geom_point(
@@ -101,6 +109,7 @@ plot_timing = function(x, days_from = NULL, event_name = NULL)
         ggplot2::aes(x = Date, y = 0),
         inherit.aes = FALSE, size = 3, color = "black"
       )
+    label_df = rbind(label_df, data.frame(Date = 0, Name = event_name))
   }
 
   posterior_plot = posterior_plot +
@@ -112,7 +121,17 @@ plot_timing = function(x, days_from = NULL, event_name = NULL)
                    panel.border = ggplot2::element_blank(),
                    plot.margin = ggplot2::unit(c(0.5, 1.5, 0.5, 1.5), "cm")) +
     ggplot2::coord_cartesian(clip = "off") +
-    ggplot2::scale_fill_identity()
+    ggplot2::scale_fill_identity() +
+    # reserve headroom above the tallest bar so labels never sit on top of it
+    ggplot2::scale_y_continuous(expand = ggplot2::expansion(mult = c(0, 0.35)))
+
+  if (shifted) {
+    posterior_plot = posterior_plot +
+      ggplot2::scale_x_continuous(breaks = scales::breaks_pretty(n = 10))
+  } else {
+    posterior_plot = posterior_plot +
+      ggplot2::scale_x_date(date_breaks = "6 months", date_labels = "%Y-%m")
+  }
 
   if (!is.null(therapies)) {
     posterior_plot = posterior_plot +
@@ -136,31 +155,20 @@ plot_timing = function(x, days_from = NULL, event_name = NULL)
       )
   }
 
+  # Anchor each label to the REAL point (Date, 0); nudge the initial guess
+  # upward, then let ggrepel both separate colliding labels and draw its own
+  # segment from the true point to wherever it ends up placing the label.
   posterior_plot = posterior_plot +
-    ggplot2::geom_segment(
-      data = endpoints,
-      ggplot2::aes(x = Date, xend = Date, y = 0, yend = ylab_pos),
-      linewidth = .5
-    ) +
-    ggplot2::geom_label(
-      data = endpoints,
-      ggplot2::aes(x = Date, y = ylab_pos, label = Name),
-      size = 3
+    ggrepel::geom_label_repel(
+      data = label_df,
+      ggplot2::aes(x = Date, y = 0, label = Name),
+      nudge_y = ylab_pos,
+      direction = "x",
+      segment.color = "grey40",
+      segment.linetype = "22",
+      min.segment.length = 0,
+      size = 3, seed = 1, box.padding = 0.3
     )
-
-  if (shifted) {
-    posterior_plot = posterior_plot +
-      ggplot2::geom_segment(
-        data = data.frame(Date = 0),
-        ggplot2::aes(x = Date, xend = Date, y = 0, yend = ylab_pos),
-        linewidth = .5, color = "black"
-      ) +
-      ggplot2::geom_label(
-        data = data.frame(Date = 0, Name = event_name),
-        ggplot2::aes(x = Date, y = ylab_pos, label = Name),
-        size = 3, color = "black"
-      )
-  }
 
   posterior_plot + ggplot2::geom_hline(yintercept = 0, color = "black")
 }
@@ -186,10 +194,10 @@ plot_timing_MAP = function(x)
   dormancy_start = d$dormancy_start
   dormancy_end = d$dormancy_end
 
-  # Compute medians per variable
+  # Compute medians (for ordering) and MAP (posterior density peak) per variable
   medians_df <- timing_estimates %>%
     dplyr::group_by(variable) %>%
-    dplyr::summarise(median = median(value), .groups = "drop")
+    dplyr::summarise(median = median(value), map = compute_map_date(value), .groups = "drop")
 
   # Reorder factor levels of 'variable' by descending median (convert Date -> numeric)
   timing_estimates <- timing_estimates %>%
@@ -214,11 +222,20 @@ plot_timing_MAP = function(x)
     see::geom_violinhalf(ggplot2::aes(x = variable, y = value, fill = variable),
                 color = "black",
                 alpha = 1, scale = "width") +
+    # Explicit MAP annotation: a point at each ridge's density peak, with a
+    # single legend entry explaining what it is (rather than repeating a
+    # text label on every ridge).
+    ggplot2::geom_point(
+      data = medians_df,
+      ggplot2::aes(x = variable, y = map, shape = "MAP (posterior density peak)"),
+      inherit.aes = FALSE, size = 2.2, color = "black"
+    ) +
+    ggplot2::scale_shape_manual(name = NULL, values = c("MAP (posterior density peak)" = 16)) +
     ggplot2::scale_color_manual(values = times_colors) +
     ggplot2::scale_fill_manual(values = times_colors) +
     ggplot2::theme_bw() +
     ggplot2::labs(y = 'Date', x = '') +
-    ggplot2::theme(legend.position = "none") +
+    ggplot2::guides(fill = "none", color = "none") +
     # IMPORTANT: set the date limits with scale_y_date because 'value' is on y
     ggplot2::ylim(xlims[1], xlims[2]) +
     ggplot2::coord_flip() +
@@ -236,7 +253,8 @@ plot_timing_MAP = function(x)
       # Remove y axis line (keep only x at bottom plot)
       axis.line.x = ggplot2::element_blank(),
       axis.line.y = ggplot2::element_line(),
-      legend.position = "none",
+      legend.position = "top",
+      legend.justification = "left",
       text = ggplot2::element_text(size = 14, face = "plain"),
       plot.margin = ggplot2::unit(c(0, 1, 0, 0), "cm") # top, right, bottom, left
     )
@@ -299,8 +317,12 @@ plot_timing_MAP = function(x)
   times_colors_df = data.frame("variable" = names(times_colors), "color" = times_colors)
   times_colors_df$variable = rownames(times_colors_df)
   medians_df = dplyr::left_join(medians_df, times_colors_df)
-  endpoints2 = rbind(endpoints, medians_df %>% dplyr::rename(Name = variable, Date = median) %>% dplyr::mutate(Date = as.character(Date))) %>%
-    dplyr::mutate(color = ifelse(color %in% c("S1", "S2"), color, Name))
+  endpoints2 = rbind(
+    endpoints %>% dplyr::select(Name, Date, shape, color) %>% dplyr::mutate(Date = as.character(Date)),
+    medians_df %>% dplyr::rename(Name = variable, Date = median) %>%
+      dplyr::mutate(Date = as.character(Date), color = as.character(Name)) %>%
+      dplyr::select(Name, Date, shape, color)
+  )
   times_colors2 = c(times_colors, "S1" = "black", "S2" = "black")
 
   clinical_plot <- clinical_plot +
@@ -309,21 +331,23 @@ plot_timing_MAP = function(x)
     ggplot2::geom_text(data = dates %>% dplyr::mutate(d = format(x, "%m-%Y")),
               ggplot2::aes(x = x, y = 0.95, label = d),
               size = 4) +
-    ggplot2::geom_segment(
-      data = endpoints,
-      ggplot2::aes(x = as.Date(Date), xend = as.Date(Date), y = 1, yend = .85),
-      linewidth = .5
-    ) +
     ggplot2::geom_point(
       data = endpoints2,
       ggplot2::aes(x = as.Date(Date), y = 1, color = color, shape = shape, size = shape)
     ) + ggplot2::scale_color_manual(values = times_colors2) +
     ggplot2::scale_shape_manual(values = c("1" = 16, "2" = 18)) +
     ggplot2::scale_size_manual(values = c("1" = 3.7, "2" = 3)) +
-    ggplot2::geom_label(
+    # Anchor each label to the real point (Date, 1) and let ggrepel push
+    # colliding labels apart and draw its own leader line to wherever it
+    # ends up placing the label (same fix as plot_timing()'s labels).
+    ggrepel::geom_label_repel(
       data = endpoints,
-      ggplot2::aes(x = as.Date(Date), y = .85, label = Name),
-      size = 4
+      ggplot2::aes(x = as.Date(Date), y = 1, label = Name),
+      nudge_y = -.15,
+      direction = "x",
+      segment.color = "grey40",
+      min.segment.length = 0,
+      size = 4, seed = 1, box.padding = 0.3
     ) + ggplot2::xlim(xlims[1], xlims[2]) + ggplot2::guides(color = "none", shape = "none", size = "none")
 
   combined <- timing_plot2 / clinical_plot + patchwork::plot_layout(heights = c(1, .7))

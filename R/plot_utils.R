@@ -19,6 +19,16 @@ eplot = function (){
                    )
 }
 
+# MAP (maximum a posteriori) for a numeric sample: the value at the peak of
+# its kernel density estimate. Used by plot_timing_MAP() to annotate each
+# ridge with its actual point estimate, since a density's shape alone
+# doesn't tell you which x it peaks at.
+compute_map_date = function(values) {
+  values = as.numeric(values)
+  d = stats::density(values, n = 2048)
+  as.Date(d$x[which.max(d$y)], origin = "1970-01-01")
+}
+
 my_ggplot_theme = function (cex = 1)
 {
   ggplot2::theme_light(base_size = 10 * cex) +
@@ -60,6 +70,53 @@ convert_timing_names = function(timing_estimates){
   # Apply
   colnames(timing_estimates) <- name_map[colnames(timing_estimates)]
   timing_estimates
+}
+
+# Fixed, name-keyed colors for timing categories: every category always maps
+# to the same color regardless of which other categories happen to be
+# present in a given call. Previously colors were assigned by encounter
+# order (1st unique category -> palette color 1, etc.), so plot_timing()
+# and plot_timing_MAP() could (and did) assign different colors to the same
+# category, since plot_timing_MAP() includes "Dormancy end" as an extra
+# category which shifted every later color by one position.
+TIMING_CATEGORY_COLORS = c(
+  "Early Common Ancestor (ECA)"        = "#E64B35FF",
+  "MRCA first sample"                  = "#4DBBD5FF",
+  "Most Recent Common Ancestor (MRCA)" = "#00A087FF",
+  "Driver"                             = "#3C5488FF",
+  "Dormancy end"                       = "#8491B4FF"
+)
+CNA_COLOR_POOL = c("#3C5488FF", "#F39B7FFF", "#91D1C2FF")
+
+assign_timing_category_colors = function(category_names) {
+  colors = character(length(category_names))
+  names(colors) = category_names
+  cna_idx = 0
+  for (nm in category_names) {
+    if (nm %in% names(TIMING_CATEGORY_COLORS)) {
+      colors[nm] = TIMING_CATEGORY_COLORS[[nm]]
+    } else if (grepl("^Copy Number", nm)) {
+      cna_idx = cna_idx + 1
+      colors[nm] = CNA_COLOR_POOL[((cna_idx - 1) %% length(CNA_COLOR_POOL)) + 1]
+    } else {
+      colors[nm] = "grey50"
+    }
+  }
+  colors
+}
+
+# Therapy names are free text (drug names), so they can't be pre-enumerated
+# like the timing categories above. Sorting alphabetically before assigning
+# colors keeps them stable across calls on the same patient (the therapy
+# name set doesn't change between plot_timing() and plot_timing_MAP()),
+# while drawing from a separate palette family than the timing categories
+# so the two never collide.
+assign_therapy_colors = function(therapy_names) {
+  u = sort(unique(therapy_names))
+  pool = ggsci::pal_jco()(10)
+  cols = pool[((seq_along(u) - 1) %% length(pool)) + 1]
+  names(cols) = u
+  cols[therapy_names]
 }
 
 # Common data preparation shared by plot_timing and plot_timing_MAP: fetches
@@ -107,13 +164,10 @@ prepare_timing_plot_data = function(x, drop_dormancy_end = TRUE){
 
   timing_estimates = timing_estimates %>% reshape2::melt() %>% dplyr::as_tibble()
 
-  times = timing_estimates$variable %>% unique()
+  times = timing_estimates$variable %>% unique() %>% as.character()
   therapy_names = therapies$Name %>% unique()
-  var_colors = ggsci::pal_npg()(length(times) + length(therapy_names))
-  times_colors = var_colors[1:length(times)]
-  names(times_colors) = times
-  clinical_colors = var_colors[length(times) + 1:length(therapy_names)]
-  names(clinical_colors) = therapy_names
+  times_colors = assign_timing_category_colors(times)
+  clinical_colors = assign_therapy_colors(therapy_names)
   times_colors_df = data.frame("variable" = names(times_colors), "color" = times_colors)
   timing_estimates = dplyr::left_join(timing_estimates, times_colors_df, by = "variable")
 
