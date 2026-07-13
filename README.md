@@ -26,12 +26,7 @@ rather than solely in pseudotime.
 #### Citation
 
 A preprint describing `TOSCA` will be released soon. In the meantime, if
-you use `TOSCA`, please cite the manuscript in preparation (working
-title):
-
-- *Timing the origin of genetic therapy resistance in human cancers*
-  (title subject to change) Riccardo Bergamin, Alice Antonello, Giulio
-  Caravagna.
+you use `TOSCA`, please cite this repo as the official source.
 
 #### Help and support
 
