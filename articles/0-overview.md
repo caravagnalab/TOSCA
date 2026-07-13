@@ -2,19 +2,21 @@
 
 ## What TOSCA does
 
-**TOSCA** — the *Timing Of Somatic events in Cancer* — answers one
-question from longitudinal tumour sequencing: **did a drug-resistant
-clone already exist before treatment started, or did treatment provoke
-it?**
+**TOSCA** — *Timing Of Somatic events in Cancer* — answers a key
+question from longitudinal tumour sequencing: did a drug-resistant clone
+already exist before treatment, or did it emerge only afterwards,
+raising the question of whether treatment itself played a role in its
+origin?
 
 The two scenarios look identical in a single sequencing snapshot — same
 driver mutation, same resistant clone at relapse — but they imply
 opposite clinical stories. A pre-existing clone means the drug was never
-going to work for that patient. A clone that emerged *during* treatment
-implicates the treatment itself, which matters most when the drug is
-also mutagenic. TOSCA distinguishes the two by placing the resistant
-clone’s origin on the patient’s actual clinical calendar, using the
-mutations that accumulated on the way there as a molecular clock.
+going to work for that patient. A clone that emerged during treatment
+may implicate that the treatment itself caused its rise, which matters
+most when the drug is also mutagenic. TOSCA distinguishes the two by
+placing the resistant clone’s origin on the patient’s actual clinical
+calendar, using the mutations that accumulated on the way there as a
+molecular clock.
 
 ![](../reference/figures/fig1a-concept.png)
 
