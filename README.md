@@ -16,10 +16,10 @@ stars](https://img.shields.io/github/stars/caravagnalab/TOSCA?style=flat&color=y
 The `TOSCA` package (Timing Of Somatic Events in Cancer) implements a
 Bayesian Poisson process model to infer, from longitudinal whole-genome
 sequencing data, the timing of clonal and subclonal somatic copy-number
-alterations that drive drug resistance. Mutation accumulation is
-modelled along the phylogenetic branch connecting the Early Common
-Ancestor (ECA) to the Most Recent Common Ancestor (MRCA), where
-resistance emerges, and inferred event timings are mapped onto the
+alterations and point mutations that drive drug resistance. Mutation
+accumulation is modelled along the phylogenetic branch connecting the
+Early Common Ancestor (ECA) to the Most Recent Common Ancestor (MRCA),
+where resistance emerges, and inferred event timings are mapped onto the
 patient’s clinical history so they can be interpreted in real time
 rather than solely in pseudotime.
 
