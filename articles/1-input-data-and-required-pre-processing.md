@@ -60,13 +60,13 @@ to the donor’s mismatch-directed immune response while keeping a normal
 
 UPN06’s specific course was: diagnosis, six cycles of cytarabine (a
 chemotherapy also capable of inducing tumour-cell dormancy),
-haploidentical allo-HSCT at age 19, and — about one month after
-transplant — a course of ganciclovir to control cytomegalovirus (CMV)
-reactivation, a common complication of transplant-induced
-immunosuppression. Relapse with HLA CNLOH was detected 828 days after
-transplant. Two clonal AML driver mutations (*IDH1* p.R13, *NPM1* p.W28)
-were identified from longitudinal WGS and are shared by both the
-pre-transplant and relapse samples.
+haploidentical allo-HSCT, and — about one month after transplant — a
+course of ganciclovir to control cytomegalovirus (CMV) reactivation, a
+common complication of transplant-induced immunosuppression. Relapse
+with HLA CNLOH was detected 828 days after transplant. Two clonal AML
+driver mutations (*IDH1* p.R13, *NPM1* p.W28) were identified from
+longitudinal WGS and are shared by both the pre-transplant and relapse
+samples.
 
 The clinical question TOSCA is used to answer here: did the HLA-CNLOH
 clone already exist before transplant and simply get selected by immune
@@ -94,7 +94,7 @@ format. The date of birth is optional.
 
 UPN06$Input$Samples
 #>             Name       Date
-#> 1          Birth 1993-01-01
+#> 1          Birth 1954-01-01
 #> 2 Pre-Transplant 2014-03-21
 #> 3        Relapse 2016-08-11
 ```

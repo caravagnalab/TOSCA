@@ -89,15 +89,15 @@ going to work for that patient. A clone that emerged during treatment
 may implicate that the treatment itself caused its rise, which matters
 most when the drug is also mutagenic. TOSCA distinguishes the two by
 placing the resistant clone’s origin on the patient’s actual clinical
-calendar, using the mutations that accumulated on the way there as a
-molecular clock.</p>
+timeline.</p>
 <p><img src="../reference/figures/fig1a-concept.png" class="r-plt" alt="" width="100%"></p>
 <p><em>From longitudinal tumour samples and clinical records (dates of
-sampling, treatment), TOSCA infers the timing of the clone’s origin
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mrow><mi>F</mi><mi>G</mi></mrow></msub><annotation encoding="application/x-tex">t_{FG}</annotation></semantics></math>)
-relative to the treatment window: earlier means pre-existing, later
-means de novo. Figure adapted from the TOSCA manuscript (in
-preparation).</em></p>
+sampling, treatment), TOSCA infers the timing of the resistant clone’s
+origin
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mrow><mi>F</mi><mi>G</mi></mrow></msub><annotation encoding="application/x-tex">t_{FG}</annotation></semantics></math>,
+final genotype) relative to the treatment window: earlier means
+pre-existing, later means de novo. Figure adapted from the TOSCA
+manuscript (in preparation).</em></p>
 </div>
 <div class="section level2">
 <h2 id="how-this-series-is-organised">How this series is organised<a class="anchor" aria-label="anchor" href="#how-this-series-is-organised"></a>
@@ -114,12 +114,12 @@ mutation counts), and what <code><a href="../reference/init.html">init()</a></co
 <li>
 <strong><a href="2-setting-the-priors.html">Setting the
 priors</a></strong> — the statistical model in plain language first,
-then the hyperparameters you can (optionally) tune, and how the CNA
+then the hyperparameters you can tune, and how the CNA
 vs. driver-mutation timing mechanisms differ.</li>
 <li>
 <strong><a href="3-running-the-inference.html">Running the
 inference</a></strong> — <code><a href="../reference/fit.html">fit()</a></code>, what the convergence report
-means, and a small live example you can watch run.</li>
+means, and a small live example you can run.</li>
 <li>
 <strong><a href="4-visualising-the-results.html">Visualising the
 results</a></strong> — reading the posterior timing back onto the
@@ -127,8 +127,7 @@ clinical timeline, and UPN06’s result.</li>
 <li>
 <strong><a href="5-case-study-glioblastoma.html">Case study:
 glioblastoma</a></strong> — the same workflow applied to a
-driver-mutation-mediated case, patient D9MRCY, where pre-existing and de
-novo timing tell two different parts of the story.</li>
+driver-mutation-mediated case, patient D9MRCY.</li>
 </ol>
 <p>If you just want to confirm your installation works before committing
 to the full walkthrough:</p>
@@ -190,8 +189,7 @@ bound the interval over which the molecular clock ticks.</td>
 <tr class="even">
 <td><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ω</mi><annotation encoding="application/x-tex">\omega</annotation></semantics></math>
 (omega)</strong></td>
-<td>Tumour growth rate: birth rate minus death rate, in cell divisions
-per unit time.</td>
+<td>Tumour growth rate: number of cell divisions per unit time.</td>
 </tr>
 <tr class="odd">
 <td><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
@@ -203,36 +201,29 @@ copy vs. single copy on the altered genomic segment. Their ratio
 positions the copy-number event in time.</td>
 </tr>
 <tr class="even">
-<td><strong>Driver / clock-like ratio</strong></td>
-<td>For mutation-mediated resistance: the ratio of driver-associated to
-clock-like mutations positions the driver mutation in time, the same way
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mi>/</mi><mi>β</mi></mrow><annotation encoding="application/x-tex">\alpha/\beta</annotation></semantics></math>
-does for copy number.</td>
-</tr>
-<tr class="odd">
 <td><strong>Dormancy window</strong></td>
 <td>An interval during which tumour cells are assumed non-proliferative
 (e.g. under some chemotherapies), so the molecular clock pauses rather
 than ticking.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong><code>exponential_growth</code></strong></td>
 <td>Whether to apply a likelihood regularisation assuming exponential
 growth before the first and/or second sample (per-sample, 0/1).</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong><code>N_min</code>, <code>N_max</code></strong></td>
 <td>Plausible bounds on tumour cell count, used to regularise and anchor
 the growth-rate posterior.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong><code>k_step</code></strong></td>
 <td>Controls how sharply therapy-associated mutagenesis turns on/off — a
 smooth, differentiable approximation to an on/off switch (needed so the
 sampler can compute gradients through it), rather than an instantaneous
 step.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong><code>phi_*</code></strong></td>
 <td>Overdispersion parameters: how much more variable the observed
 mutation counts are allowed to be than a plain Poisson process would

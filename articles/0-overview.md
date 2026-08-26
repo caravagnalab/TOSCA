@@ -15,16 +15,15 @@ going to work for that patient. A clone that emerged during treatment
 may implicate that the treatment itself caused its rise, which matters
 most when the drug is also mutagenic. TOSCA distinguishes the two by
 placing the resistant clone’s origin on the patient’s actual clinical
-calendar, using the mutations that accumulated on the way there as a
-molecular clock.
+timeline.
 
 ![](../reference/figures/fig1a-concept.png)
 
 *From longitudinal tumour samples and clinical records (dates of
-sampling, treatment), TOSCA infers the timing of the clone’s origin
-($`t_{FG}`$) relative to the treatment window: earlier means
-pre-existing, later means de novo. Figure adapted from the TOSCA
-manuscript (in preparation).*
+sampling, treatment), TOSCA infers the timing of the resistant clone’s
+origin ($`t_{FG}`$, final genotype) relative to the treatment window:
+earlier means pre-existing, later means de novo. Figure adapted from the
+TOSCA manuscript (in preparation).*
 
 ## How this series is organised
 
@@ -41,13 +40,13 @@ a second, different case:
 2.  **[Setting the
     priors](https://caravagnalab.github.io/TOSCA/articles/2-setting-the-priors.md)**
     — the statistical model in plain language first, then the
-    hyperparameters you can (optionally) tune, and how the CNA
-    vs. driver-mutation timing mechanisms differ.
+    hyperparameters you can tune, and how the CNA vs. driver-mutation
+    timing mechanisms differ.
 3.  **[Running the
     inference](https://caravagnalab.github.io/TOSCA/articles/3-running-the-inference.md)**
     — [`fit()`](https://caravagnalab.github.io/TOSCA/reference/fit.md),
     what the convergence report means, and a small live example you can
-    watch run.
+    run.
 4.  **[Visualising the
     results](https://caravagnalab.github.io/TOSCA/articles/4-visualising-the-results.md)**
     — reading the posterior timing back onto the clinical timeline, and
@@ -55,8 +54,7 @@ a second, different case:
 5.  **[Case study:
     glioblastoma](https://caravagnalab.github.io/TOSCA/articles/5-case-study-glioblastoma.md)**
     — the same workflow applied to a driver-mutation-mediated case,
-    patient D9MRCY, where pre-existing and de novo timing tell two
-    different parts of the story.
+    patient D9MRCY.
 
 If you just want to confirm your installation works before committing to
 the full walkthrough:
@@ -98,9 +96,8 @@ here if you lose track of one.
 | **ECA** | Early Common Ancestor — the cell that acquired the first mutation private to the branch being timed. |
 | **MRCA** | Most Recent Common Ancestor — the cell carrying the final private mutation before the relapse sample’s clonal expansion. |
 | **$`t_{ECA}`$, $`t_{MRCA}`$** | The (inferred) calendar times of the ECA and MRCA — together they bound the interval over which the molecular clock ticks. |
-| **$`\omega`$ (omega)** | Tumour growth rate: birth rate minus death rate, in cell divisions per unit time. |
+| **$`\omega`$ (omega)** | Tumour growth rate: number of cell divisions per unit time. |
 | **$`\alpha`$ / $`\beta`$ mutations** | For copy-number-mediated resistance: mutations present in double copy vs. single copy on the altered genomic segment. Their ratio positions the copy-number event in time. |
-| **Driver / clock-like ratio** | For mutation-mediated resistance: the ratio of driver-associated to clock-like mutations positions the driver mutation in time, the same way $`\alpha/\beta`$ does for copy number. |
 | **Dormancy window** | An interval during which tumour cells are assumed non-proliferative (e.g. under some chemotherapies), so the molecular clock pauses rather than ticking. |
 | **`exponential_growth`** | Whether to apply a likelihood regularisation assuming exponential growth before the first and/or second sample (per-sample, 0/1). |
 | **`N_min`, `N_max`** | Plausible bounds on tumour cell count, used to regularise and anchor the growth-rate posterior. |
