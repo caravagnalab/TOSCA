@@ -14,6 +14,8 @@ days_from(x, parameter, from, cna_length = NULL, quantiles = c(5, 95))
 \item{from}{the date of interest (string, "YY-mm-dd")}
 
 \item{cna_length}{if the inferred date refers to a CNA, the length of the CNA}
+
+\item{quantiles}{}
 }
 \value{
 the distance in days between an arbitrary date (parameter from) and a chosen inferred time
