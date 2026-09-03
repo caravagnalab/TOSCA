@@ -75,7 +75,7 @@ exampleData_Driver = list(
     "Length" = c(l_diploid, l_diploid, l_diploid),
     "Karyotype" = c("1:1","1:1", "1:1"),
     "Type"=c("clock-like primary", "clock-like relapse", "driver"),
-    "Value"=c(m_clock_primary, m_clock, m_driver)
+    "Value"=c(round(m_clock_primary), round(m_clock), round(m_driver))
   ),
 
   'Parameters' =

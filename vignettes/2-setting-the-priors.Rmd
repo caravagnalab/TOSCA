@@ -44,7 +44,7 @@ knitr::include_graphics("../man/figures/fig1c-cna-clock.png")
 knitr::include_graphics("../man/figures/fig1d-driver-clock.png")
 ```
 
-*Left (`model_name = "CNA"`): a copy-number event doubles some mutations onto the new copy. The ratio of double-copy ($\alpha$) to single-copy ($\beta$) mutations positions the event in time — early events have more time to accumulate $\alpha$ mutations, late events almost none. Right (`model_name = "Driver"`): a driver mutation shifts the mutation rate and/or spectrum. The ratio of clock-like to driver-associated mutations plays the same role $\alpha/\beta$ plays for copy number. Figures adapted from the TOSCA manuscript (in preparation).*
+*Left (`model_name = "CNA"`): a copy-number event doubles some mutations onto the new copy. The ratio of double-copy ($\alpha$) to single-copy ($\beta$) mutations positions the event in time — late events have more time to accumulate $\alpha$ mutations, late events have less. Right (`model_name = "Driver"`): a driver mutation shifts the mutation rate and/or spectrum. The ratio of clock-like to driver-associated mutations plays the same role $\alpha/\beta$ plays for copy number. Figures adapted from the TOSCA manuscript (in preparation).*
 
 This shows up directly in the shape of the `Mutations` table. UPN06 (used throughout this series) is a CNA case — its private mutations include `alpha`/`beta` rows (see vignette 1). The toy dataset below, `exampleData_Driver`, illustrates the driver case instead: no CNA rows, but a `driver` mutation type carrying the count of driver-associated mutations accumulated after the shift.
 
