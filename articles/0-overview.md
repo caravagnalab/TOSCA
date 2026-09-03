@@ -3,8 +3,8 @@
 ## What TOSCA does
 
 **TOSCA** — *Timing Of Somatic events in Cancer* — answers a key
-question from longitudinal tumour sequencing: did a drug-resistant clone
-already exist before treatment, or did it emerge only afterwards,
+question from longitudinal tumour sequencing data: did a drug-resistant
+clone already exist before treatment, or did it emerge only afterwards,
 raising the question of whether treatment itself played a role in its
 origin?
 

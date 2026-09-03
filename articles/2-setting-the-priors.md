@@ -55,8 +55,8 @@ the next vignette).
 
 *Left (`model_name = "CNA"`): a copy-number event doubles some mutations
 onto the new copy. The ratio of double-copy ($`\alpha`$) to single-copy
-($`\beta`$) mutations positions the event in time — early events have
-more time to accumulate $`\alpha`$ mutations, late events almost none.
+($`\beta`$) mutations positions the event in time — late events have
+more time to accumulate $`\alpha`$ mutations, late events have less.
 Right (`model_name = "Driver"`): a driver mutation shifts the mutation
 rate and/or spectrum. The ratio of clock-like to driver-associated
 mutations plays the same role $`\alpha/\beta`$ plays for copy number.
@@ -75,9 +75,9 @@ library(TOSCA)
 data("exampleData_Driver")
 exampleData_Driver$Input$Mutations
 #>           Name Length Karyotype               Type Value
-#> 1 sbs1_primary  3e+09       1:1 clock-like primary   0.9
-#> 2 sbs1_relapse  3e+09       1:1 clock-like relapse  78.0
-#> 3        sbs11  3e+09       1:1             driver 150.0
+#> 1 sbs1_primary  3e+09       1:1 clock-like primary     1
+#> 2 sbs1_relapse  3e+09       1:1 clock-like relapse    78
+#> 3        sbs11  3e+09       1:1             driver   150
 ```
 
 We’ll fit this exact toy dataset live in the next vignette.

@@ -138,10 +138,10 @@ doubles some mutations onto the new copy. The ratio of double-copy
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>)
 to single-copy
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>)
-mutations positions the event in time — early events have more time to
+mutations positions the event in time — late events have more time to
 accumulate
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
-mutations, late events almost none. Right
+mutations, late events have less. Right
 (<code>model_name = "Driver"</code>): a driver mutation shifts the
 mutation rate and/or spectrum. The ratio of clock-like to
 driver-associated mutations plays the same role
@@ -160,9 +160,9 @@ driver-associated mutations accumulated after the shift.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"exampleData_Driver"</span><span class="op">)</span></span>
 <span><span class="va">exampleData_Driver</span><span class="op">$</span><span class="va">Input</span><span class="op">$</span><span class="va">Mutations</span></span>
 <span><span class="co">#&gt;           Name Length Karyotype               Type Value</span></span>
-<span><span class="co">#&gt; 1 sbs1_primary  3e+09       1:1 clock-like primary   0.9</span></span>
-<span><span class="co">#&gt; 2 sbs1_relapse  3e+09       1:1 clock-like relapse  78.0</span></span>
-<span><span class="co">#&gt; 3        sbs11  3e+09       1:1             driver 150.0</span></span></code></pre></div>
+<span><span class="co">#&gt; 1 sbs1_primary  3e+09       1:1 clock-like primary     1</span></span>
+<span><span class="co">#&gt; 2 sbs1_relapse  3e+09       1:1 clock-like relapse    78</span></span>
+<span><span class="co">#&gt; 3        sbs11  3e+09       1:1             driver   150</span></span></code></pre></div>
 <p>We’ll fit this exact toy dataset live in the next vignette.</p>
 </div>
 </div>
