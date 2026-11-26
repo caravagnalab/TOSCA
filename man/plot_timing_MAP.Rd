@@ -4,10 +4,12 @@
 \alias{plot_timing_MAP}
 \title{Plot clinical timeline + posterior times with MAP}
 \usage{
-plot_timing_MAP(x)
+plot_timing_MAP(x, control_name = "DMSO")
 }
 \arguments{
 \item{x}{TOSCA obj}
+
+\item{control_name}{"CellColonies" model only: name of the control medium (default "DMSO").}
 }
 \value{
 posterior distributions of the inferred timing variables on the clinical timeline (alternative visualisation)

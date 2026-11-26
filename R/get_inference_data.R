@@ -178,7 +178,7 @@ get_inference_data_dormancy = function(x, reg_dormancy=0){
 #' Get inference data
 #'
 #' @param x TOSCA obj
-#' @param model string, either "CNA" or "Driver"
+#' @param model string, one of "CNA", "Driver", "CellColonies"
 #' @param dormancy boolean, if model == "CNA", it is possible to include dormancy
 #' @param max_mrca date in "YYYY-mm-dd" format, maximum date at which the MRCA could have been born (if < than the date of the second sample)
 #' @param reg_dormancy boolean (0 or 1), optional regularisation of the growth imposed in case of dormancy
@@ -190,6 +190,7 @@ get_inference_data = function(x, model, dormancy = F, max_mrca=NA, reg_dormancy=
   if (model == "CNA" & !dormancy) data = get_inference_data_cna(x)
   if (model == "CNA" & dormancy) data = get_inference_data_dormancy(x, reg_dormancy=reg_dormancy)
   if (model == "Driver") data = get_inference_data_driver(x, max_mrca=max_mrca)
+  if (model == "CellColonies") data = get_inference_data_colonies(x)
 
   data
 

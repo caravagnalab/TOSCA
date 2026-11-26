@@ -5,6 +5,9 @@
 #'   the x-axis is expressed as days from this date instead of calendar dates.
 #' @param event_name label for the reference date marker, used only when
 #'   \code{days_from} is provided.
+#' @param control_name "CellColonies" model only: name of the control medium (default "DMSO").
+#'   For this model the x-axis is in days from the single-cell isolation and the
+#'   background shows the medium of each phase.
 #'
 #' @return posterior distributions of the inferred timing variables on the clinical timeline
 #' @export
@@ -12,8 +15,10 @@
 #' @examples
 #' data("exampleFit")
 #' plot_timing(exampleFit)
-plot_timing = function(x, days_from = NULL, event_name = NULL)
+plot_timing = function(x, days_from = NULL, event_name = NULL, control_name = "DMSO")
 {
+  if (is_colony_model(x)) return(plot_timing_colonies(x, control_name = control_name))
+
   d = prepare_timing_plot_data(x, drop_dormancy_end = TRUE)
   timing_estimates = d$timing_estimates
   endpoints = d$endpoints
@@ -176,6 +181,7 @@ plot_timing = function(x, days_from = NULL, event_name = NULL)
 #' Plot clinical timeline + posterior times with MAP
 #'
 #' @param x TOSCA obj
+#' @param control_name "CellColonies" model only: name of the control medium (default "DMSO").
 #'
 #' @return posterior distributions of the inferred timing variables on the clinical timeline (alternative visualisation)
 #' @export
@@ -183,8 +189,10 @@ plot_timing = function(x, days_from = NULL, event_name = NULL)
 #' @examples
 #' data("exampleFit")
 #' plot_timing_MAP(exampleFit)
-plot_timing_MAP = function(x)
+plot_timing_MAP = function(x, control_name = "DMSO")
 {
+  if (is_colony_model(x)) return(plot_timing_MAP_colonies(x, control_name = control_name))
+
   d = prepare_timing_plot_data(x, drop_dormancy_end = FALSE)
   timing_estimates = d$timing_estimates
   endpoints = d$endpoints

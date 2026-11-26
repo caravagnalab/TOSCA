@@ -7,7 +7,8 @@
 plot_expected_N = function(x){
 
   posterior = get_inferred_parameters(x) %>% dplyr::as_tibble()
-  N_rel = exp(posterior$omega*( get_sample(x, sample =2)-posterior$t_mrca))
+  t_mrca = if ("t_mrca" %in% colnames(posterior)) posterior$t_mrca else posterior$t_mrca_relapse
+  N_rel = exp(posterior$omega*( get_sample(x, sample =2)-t_mrca))
   N_pre = exp(posterior$omega*( get_sample(x, sample =1)-posterior$t_mrca_primary))
 
   if (nrow(x$Input$Samples)>2) i = 1 else i=0

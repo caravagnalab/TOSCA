@@ -9,7 +9,7 @@ get_inference_data(x, model, dormancy = F, max_mrca = NA, reg_dormancy = 0)
 \arguments{
 \item{x}{TOSCA obj}
 
-\item{model}{string, either "CNA" or "Driver"}
+\item{model}{string, one of "CNA", "Driver", "CellColonies"}
 
 \item{dormancy}{boolean, if model == "CNA", it is possible to include dormancy}
 

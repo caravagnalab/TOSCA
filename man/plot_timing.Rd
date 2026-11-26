@@ -4,7 +4,7 @@
 \alias{plot_timing}
 \title{Plot clinical timeline + posterior times with histogram}
 \usage{
-plot_timing(x, days_from = NULL, event_name = NULL)
+plot_timing(x, days_from = NULL, event_name = NULL, control_name = "DMSO")
 }
 \arguments{
 \item{x}{TOSCA obj}
@@ -14,6 +14,10 @@ the x-axis is expressed as days from this date instead of calendar dates.}
 
 \item{event_name}{label for the reference date marker, used only when
 \code{days_from} is provided.}
+
+\item{control_name}{"CellColonies" model only: name of the control medium (default "DMSO").
+For this model the x-axis is in days from the single-cell isolation and the
+background shows the medium of each phase.}
 }
 \value{
 posterior distributions of the inferred timing variables on the clinical timeline

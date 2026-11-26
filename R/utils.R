@@ -50,6 +50,8 @@ check_genomic_input = function(mutations){
   }
   mutation_types = c("clock-like primary", "clock-like relapse", "alpha", "beta", "driver")
   non_standard_mutations = mutations$Type[!(mutations$Type %in% mutation_types)]
+  # "<drug> primary" / "<drug> relapse" are the medium-associated mutations of the CellColonies model
+  non_standard_mutations = non_standard_mutations[!grepl(" (primary|relapse)$", non_standard_mutations)]
   if (length(non_standard_mutations > 0)) warning(paste0("Non-standard mutation type(s): ",
                                                          paste(non_standard_mutations, collapse = " , "),
                                                          ". If therapy-associated, ensure the name matches the corresponding entry in the Therapies dataframe. Valid reserved types: ",
@@ -84,7 +86,10 @@ check_parameters_input = function(parameters){
     "phi_cna_beta",
     "phi_cna_alpha",
     "mu_driver_alpha",
-    "mu_driver_beta"
+    "mu_driver_beta",
+    "phi_gcv",
+    "rho_gcv_alpha",
+    "rho_gcv_beta"
   )
   invalid_parameters = parameters$Name[!(parameters$Name %in% valid_parameters_names)]
   if (length(invalid_parameters > 1)){
@@ -135,6 +140,9 @@ check_required_cols = function(df, type){
 #'
 convert_date_real = function(date, x, ref_year = 1900) {
 
+  # CellColonies model: times are days from the single-cell isolation
+  if (is_colony_model(x)) return(as.character(as.Date(x$Input$Time_origin) + date))
+
   if (x$Input$Samples %>% nrow() > 2){
     ref_year = as.integer(strsplit((x$Input$Samples %>% dplyr::arrange(as.Date(Date)) %>% dplyr::pull(Date))[1], "-")[[1]][1])
   }
@@ -161,6 +169,9 @@ convert_date_real = function(date, x, ref_year = 1900) {
 #' @return Converts real number into date
 #'
 convert_real_date = function(x, date = NULL, ref_year = 1900) {
+
+  # CellColonies model: times are days from the single-cell isolation
+  if (is_colony_model(x)) return(as.numeric(as.Date(date) - as.Date(x$Input$Time_origin)))
 
   if (x$Input$Samples %>% nrow() > 2){
     ref_year = as.integer(strsplit((x$Input$Samples %>% dplyr::arrange(as.Date(Date)) %>% dplyr::pull(Date))[1], "-")[[1]][1])
@@ -211,6 +222,22 @@ get_clinical_history_length = function(x){
 get_number_of_cna = function(x){
   cnas = x$Input$Mutations %>% dplyr::filter(Type == "alpha") %>% nrow()
   cnas
+}
+
+# Rate parameters reported in summaries and diagnostics
+get_rates_vars = function(x){
+  rates_vars = c("omega")
+  ind = x$Input$Parameters %>% dplyr::filter(Name == "alpha_th_step") %>% nrow()
+  if (ind > 0){
+    rates_vars = c(rates_vars, paste0("mu_th_step[",1:ind,"]"))
+  }
+  if (grepl("driver", x$Input$Parameters$Name) %>% sum() > 1){
+    rates_vars = c(rates_vars, "mu_driver")
+  }
+  if (is_colony_model(x)){
+    if (get_colony_scenario(x) != "CC") rates_vars = c(rates_vars, "rho_gcv", "mu_gcv")
+  }
+  rates_vars
 }
 
 get_possible_dormancy = function(x){

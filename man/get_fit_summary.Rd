@@ -24,7 +24,8 @@ get_fit_summary(
 \item{quantiles}{vector of quantiles, default (5, 95)}
 }
 \value{
-a dataframe summarising the inference results
+a dataframe summarising the inference results. Timings are dates, except for the
+ "CellColonies" model, where they are days from the single-cell isolation.
 }
 \description{
 Get mean, mode and q5, q95

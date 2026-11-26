@@ -1,11 +1,19 @@
-get_model <- function(model_name='Driver', dormancy=F) {
+get_model <- function(model_name='Driver', dormancy=F, scenario=NULL) {
 
   if (model_name=='CNA' & dormancy) model_name = "CNA_dormancy"
+  if (model_name=='CellColonies'){
+    if (is.null(scenario) || !(scenario %in% names(COLONY_MODELS))) stop("Unknown CellColonies scenario")
+    model_name = paste0(scenario, "_CellColonies")
+  }
 
   all_paths <- list(
     "Driver" = "Driver.stan",
     "CNA" = "CNA.stan",
-    "CNA_dormancy" = "CNA_dormancy.stan" # "CNA_with_dormancy.stan"
+    "CNA_dormancy" = "CNA_dormancy.stan", # "CNA_with_dormancy.stan"
+    "CC_CellColonies" = "CC_CellColonies.stan",
+    "GG_CellColonies" = "GG_CellColonies.stan",
+    "CG_CellColonies" = "CG_CellColonies.stan",
+    "GC_CellColonies" = "GC_CellColonies.stan"
   )
 
   if (!(model_name) %in% names(all_paths)) stop("model_name not recognized")
@@ -31,6 +39,11 @@ get_inferred_times_colors = function(){
 get_original_mutation_name = function(x, name, index){
   if (name == "m_clock_primary") original_name = x$Input$Mutations %>% dplyr::filter(Type=="clock-like primary") %>% pull(Name)
   if (name == "m_clock") original_name = x$Input$Mutations %>% dplyr::filter(Type=="clock-like relapse") %>% pull(Name)
+  if (name == "m_clock_relapse") original_name = x$Input$Mutations %>% dplyr::filter(Type=="clock-like relapse") %>% pull(Name)
+  if (name %in% c("m_gcv_primary", "m_gcv_relapse")){
+    type = paste(get_colony_drug(x), if (name == "m_gcv_primary") "primary" else "relapse")
+    original_name = x$Input$Mutations %>% dplyr::filter(Type==type) %>% pull(Name)
+  }
 
   # if (name %in% c("m_alpha", "m_beta") & x$Fit$model_info$dormancy){
   #   if (name == "m_alpha") original_name = (x$Input$Mutations %>% dplyr::filter(Type=="alpha") %>% dplyr::arrange(Length) %>% dplyr::pull(Name))

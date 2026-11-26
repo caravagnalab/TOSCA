@@ -40,7 +40,10 @@ print.TOSCA <- function(x, ...) {
 
   cat('\n')
 
-  cli::cli_h3(paste("Timed events: ",
+  if (is_colony_model(x)) {
+    cli::cli_h3(paste0("Cell-colony experiment, scenario {.field ", get_colony_scenario(x), "}: ",
+                       "times in days from {.field ", get_colony_samples(x)$Name[1], "}"))
+  } else cli::cli_h3(paste("Timed events: ",
                    "{.field { get_number_of_cna(x)}} CNAs {.field { get_possible_dormancy(x)}} dormancy",
                    "{.field { get_driver(x)}} Drivers altering the mutation rate"))
 

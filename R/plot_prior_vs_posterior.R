@@ -28,6 +28,10 @@ plot_prior_vs_posterior_single_parameter = function(x, parameter){
     alpha = get_parameter(x, "omega_alpha")
     beta = get_parameter(x, "omega_beta")
   }
+  if (parameter=="rho_gcv"){
+    alpha = get_parameter(x, "rho_gcv_alpha")
+    beta = get_parameter(x, "rho_gcv_beta")
+  }
   name_mu_step = ""
   if (grepl("mu_th_step", parameter)){
     index = as.integer(strsplit(strsplit(parameter, "\\[")[[1]][2], "\\]")[[1]][1])
@@ -77,6 +81,12 @@ plot_prior_vs_posterior_single_parameter = function(x, parameter){
     density_post_vs_prior = density_post_vs_prior +
       ggplot2::scale_x_continuous(name=bquote(.(rlang::sym(parameter))), breaks = scales::pretty_breaks(n=3) )
   }
+  if (parameter == "rho_gcv") {
+    drug = get_colony_drug(x)
+    density_post_vs_prior = density_post_vs_prior +
+      ggplot2::scale_x_continuous(name=bquote(rho[.(drug)] == mu[.(drug)] / mu[clock]),
+                                  breaks = scales::pretty_breaks(n=3) )
+  }
   if (parameter == "mu_driver") {
     density_post_vs_prior = density_post_vs_prior +
       ggplot2::scale_x_continuous(name=bquote(mu[.("driver")]), breaks = scales::pretty_breaks(n=3) )
@@ -107,6 +117,7 @@ plot_prior_vs_posterior = function(x){
   is_mu_driver = grepl("mu_driver", colnames(posterior)) %>% sum()
   if (is_omega >= 1) parameters = c("omega", parameters)
   if (is_mu_driver == 1) parameters = c("mu_driver", parameters)
+  if ("rho_gcv" %in% colnames(posterior)) parameters = c(parameters, "rho_gcv")
 
   n_mu_th = grepl("mu_th_step", colnames(posterior)) %>% sum()
   n_scales = grepl("scales_th_cauchy", colnames(posterior)) %>% sum()

@@ -8,7 +8,10 @@
 #' @param adapt_delta target acceptance probability for the Metropolis step in HMC. The default is 0.95.
 #' @param stepsize how far the particle moves in each leapfrog step along the trajectory. The default is 0.01.
 #' @param seed seed of the computation. Default is 5.
-#' @param model_name Name of the model: "CNA" or "Driver"
+#' @param model_name Name of the model: "CNA", "Driver" or "CellColonies". "CellColonies" fits the
+#'  in-vitro single-cell colony models; the scenario (CC, GG, CG, GC) is deduced from the exposure to the
+#'  "Mutagenic" medium in the therapies dataframe, and all times are expressed in days from the first
+#'  entry of the samples dataframe (the single-cell isolation).
 #' @param dormancy Boolean specifying if the model should include dormancy (available only for "CNA" model). The default is F
 #' @param verbose Boolen specifying if the fit function should output the iterations progression. The default is F.
 #' @param initialisation Boolean, default= F. If true, must specify an init_fun
@@ -59,9 +62,17 @@ fit = function(
     reg_dormancy = 0
     ){
 
+  scenario = NULL
+  if (model_name == "CellColonies"){
+    # all times are measured in days from the single-cell isolation (first sample)
+    x$Input$Time_origin = get_colony_time_origin(x)
+    scenario = get_colony_scenario(x)
+    cat(paste0("\nCellColonies model, scenario ", scenario, "\n"))
+  }
+
   if (!is.na(max_mrca)) max_mrca = convert_real_date(x, date = max_mrca)
   data = get_inference_data(x, model=model_name, dormancy = dormancy, max_mrca=max_mrca, reg_dormancy=reg_dormancy)
-  model = get_model(model_name=model_name, dormancy = dormancy)
+  model = get_model(model_name=model_name, dormancy = dormancy, scenario = scenario)
 
   cat("\n--- Start Sampling ---\n")
 
@@ -96,14 +107,7 @@ fit = function(
   # variables of interest
   timing_vars = posterior %>% dplyr::select(colnames(posterior)[!(grepl("_tr", colnames(posterior)))]) %>% dplyr::select(starts_with('t_')) %>% colnames()
   ppc_vars = posterior %>% dplyr::select(starts_with('m_')) %>% colnames()
-  ind = x$Input$Parameters %>% dplyr::filter(Name == "alpha_th_step") %>% nrow()
-  rates_vars = c("omega")
-  if (ind > 0){
-    rates_vars = c(rates_vars, paste0("mu_th_step[",1:ind,"]"))
-  }
-  if (grepl("driver", x$Input$Parameters$Name) %>% sum() > 1){
-    rates_vars = c(rates_vars, "mu_driver")
-  }
+  rates_vars = get_rates_vars(x)
   # rates_vars = c("omega", paste0("mu_th_step[",1:ind,"]"))
 
   # timing_posteriors -> timings without the translated times, converted to dates
@@ -175,7 +179,7 @@ fit = function(
     #   ), # fit$summary(),
 
     'diagnostic_summary' = fit$diagnostic_summary(),
-    'model_info' = list('model_name'=model_name, 'dormancy'=dormancy)
+    'model_info' = list('model_name'=model_name, 'dormancy'=dormancy, 'scenario'=scenario)
     #"stan_fit" = fit
   )
 

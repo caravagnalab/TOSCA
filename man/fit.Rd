@@ -39,7 +39,10 @@ fit(
 
 \item{seed}{seed of the computation. Default is 5.}
 
-\item{model_name}{Name of the model: "CNA" or "Driver"}
+\item{model_name}{Name of the model: "CNA", "Driver" or "CellColonies". "CellColonies" fits the
+in-vitro single-cell colony models; the scenario (CC, GG, CG, GC) is deduced from the exposure to the
+"Mutagenic" medium in the therapies dataframe, and all times are expressed in days from the first
+entry of the samples dataframe (the single-cell isolation).}
 
 \item{dormancy}{Boolean specifying if the model should include dormancy (available only for "CNA" model). The default is F}
 

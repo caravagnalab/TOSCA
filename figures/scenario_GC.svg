@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="504" viewBox="0 0 760 504">
+<rect width="760" height="504" fill="#ffffff"/>
+<defs>
+<pattern id="hatch-C" patternUnits="userSpaceOnUse" width="4.5" height="4.5" patternTransform="rotate(45)"><rect width="4.5" height="4.5" fill="#2F5D9E" fill-opacity="0.12"/><line x1="0" y1="0" x2="0" y2="4.5" stroke="#2F5D9E" stroke-width="1.3"/></pattern>
+<pattern id="hatch-G" patternUnits="userSpaceOnUse" width="4.5" height="4.5" patternTransform="rotate(45)"><rect width="4.5" height="4.5" fill="#C0392B" fill-opacity="0.12"/><line x1="0" y1="0" x2="0" y2="4.5" stroke="#C0392B" stroke-width="1.3"/></pattern>
+</defs>
+<g transform="translate(100.0,0)"><text x="14.0" y="26.0" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#222222" text-anchor="start" >G <tspan font-weight="normal">›</tspan> C</text>
+<text x="76.0" y="26.0" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#222222" text-anchor="start" ><tspan fill="#C0392B" font-weight="bold">GCV</tspan><tspan fill="#8a8a8a"> → </tspan><tspan fill="#2F5D9E" font-weight="bold">DMSO</tspan></text>
+<line x1="310.0" y1="44" x2="310.0" y2="262" stroke="#222222" stroke-width="1" stroke-dasharray="5 3" stroke-opacity="0.55"/>
+<text x="310.0" y="40.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle" >Sample 1</text>
+<line x1="508.4" y1="44" x2="508.4" y2="262" stroke="#222222" stroke-width="1" stroke-dasharray="5 3" stroke-opacity="0.55"/>
+<text x="508.4" y="40.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle" >Sample 2</text>
+<polygon points="124.0,150 310.0,60 310.0,240" fill="#C0392B" fill-opacity="0.06" stroke="#C0392B" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="310.0,164 508.4,76 508.4,252" fill="#2F5D9E" fill-opacity="0.06" stroke="#2F5D9E" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="248.0,118 310.0,94 310.0,142" fill="url(#hatch-G)" stroke="#C0392B" stroke-width="1.4"/>
+<polygon points="409.2,164 508.4,134 508.4,194" fill="url(#hatch-C)" stroke="#2F5D9E" stroke-width="1.4"/>
+<line x1="124.0" y1="150" x2="248.0" y2="118" stroke="#C0392B" stroke-width="2.2" stroke-dasharray="6 3.5" stroke-linecap="round"/>
+<line x1="124.0" y1="150" x2="310.0" y2="164" stroke="#C0392B" stroke-width="2.2" stroke-dasharray="6 3.5" stroke-linecap="round"/>
+<line x1="310.0" y1="164" x2="409.2" y2="164" stroke="#2F5D9E" stroke-width="2.2" stroke-dasharray="6 3.5" stroke-linecap="round"/>
+<line x1="124.0" y1="156" x2="124.0" y2="262" stroke="#8a8a8a" stroke-width="0.9" stroke-dasharray="1.5 2.5"/>
+<line x1="248.0" y1="124" x2="248.0" y2="262" stroke="#8a8a8a" stroke-width="0.9" stroke-dasharray="1.5 2.5"/>
+<line x1="409.2" y1="170" x2="409.2" y2="262" stroke="#8a8a8a" stroke-width="0.9" stroke-dasharray="1.5 2.5"/>
+<circle cx="124.0" cy="150" r="5.5" fill="#C0392B" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="248.0" cy="118" r="5.5" fill="#C0392B" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="409.2" cy="164" r="5.5" fill="#2F5D9E" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="310.0" cy="164" r="6.5" fill="#ffffff" stroke="#222222" stroke-width="1.5" stroke-dasharray="2.5 2"/>
+<circle cx="310.0" cy="164" r="2.6" fill="#222222"/>
+<text x="115.0" y="141.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#222222" text-anchor="end"  stroke="#ffffff" stroke-width="4" stroke-linejoin="round">ECA</text>
+<text x="115.0" y="141.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#222222" text-anchor="end" >ECA</text>
+<text x="248.0" y="107.0" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#C0392B" text-anchor="middle"  stroke="#ffffff" stroke-width="4" stroke-linejoin="round">MRCA primary</text>
+<text x="248.0" y="107.0" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#C0392B" text-anchor="middle" >MRCA primary</text>
+<text x="405.2" y="151.0" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#2F5D9E" text-anchor="middle"  stroke="#ffffff" stroke-width="4" stroke-linejoin="round">MRCA relapse</text>
+<text x="405.2" y="151.0" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#2F5D9E" text-anchor="middle" >MRCA relapse</text>
+<text x="300.0" y="190.0" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#222222" text-anchor="end" font-style="italic" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">seeding (medium switch)</text>
+<text x="300.0" y="190.0" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#222222" text-anchor="end" font-style="italic">seeding (medium switch)</text>
+<line x1="62.0" y1="262" x2="520.4" y2="262" stroke="#222222" stroke-width="1.4"/>
+<path d="M520.4,258 L528.4,262 L520.4,266 Z" fill="#222222"/>
+<line x1="62.0" y1="257" x2="62.0" y2="267" stroke="#222222" stroke-width="1.4"/>
+<line x1="310.0" y1="257" x2="310.0" y2="267" stroke="#222222" stroke-width="1.4"/>
+<line x1="508.4" y1="257" x2="508.4" y2="267" stroke="#222222" stroke-width="1.4"/>
+<text x="62.0" y="281.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle" >0</text>
+<text x="310.0" y="281.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle" >40 d</text>
+<text x="508.4" y="281.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle" >72 d</text>
+<line x1="124.0" y1="259" x2="124.0" y2="265" stroke="#8a8a8a" stroke-width="1.2"/>
+<text x="127.0" y="255.0" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#555555" text-anchor="start" ><tspan font-style="italic">t</tspan><tspan dy="3.5" font-size="8.6">ECA</tspan><tspan dy="-3.5"></tspan></text>
+<line x1="248.0" y1="259" x2="248.0" y2="265" stroke="#8a8a8a" stroke-width="1.2"/>
+<text x="251.0" y="255.0" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#555555" text-anchor="start" ><tspan font-style="italic">t</tspan><tspan dy="3.5" font-size="8.6">MRCA,pr</tspan><tspan dy="-3.5"></tspan></text>
+<line x1="409.2" y1="259" x2="409.2" y2="265" stroke="#8a8a8a" stroke-width="1.2"/>
+<text x="412.2" y="255.0" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#555555" text-anchor="start" ><tspan font-style="italic">t</tspan><tspan dy="3.5" font-size="8.6">MRCA,rel</tspan><tspan dy="-3.5"></tspan></text>
+<line x1="124.0" y1="302" x2="248.0" y2="302" stroke="#C0392B" stroke-width="3" />
+<line x1="124.0" y1="297" x2="124.0" y2="307" stroke="#222222" stroke-width="1.2"/>
+<line x1="248.0" y1="297" x2="248.0" y2="307" stroke="#222222" stroke-width="1.2"/>
+<text x="116.0" y="306.5" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="end" ><tspan>Δt</tspan><tspan dy="3.5" font-size="8.6">pr</tspan><tspan dy="-3.5"></tspan></text>
+<line x1="124.0" y1="324" x2="310.0" y2="324" stroke="#C0392B" stroke-width="3" />
+<line x1="310.0" y1="324" x2="409.2" y2="324" stroke="#2F5D9E" stroke-width="3" />
+<line x1="124.0" y1="319" x2="124.0" y2="329" stroke="#222222" stroke-width="1.2"/>
+<line x1="409.2" y1="319" x2="409.2" y2="329" stroke="#222222" stroke-width="1.2"/>
+<text x="116.0" y="328.5" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="end" ><tspan>Δt</tspan><tspan dy="3.5" font-size="8.6">rel</tspan><tspan dy="-3.5"></tspan></text>
+<line x1="310.0" y1="319" x2="310.0" y2="329" stroke="#222222" stroke-width="1.2"/>
+<text x="314.0" y="339.0" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#555555" text-anchor="middle" ><tspan font-style="italic">t</tspan><tspan dy="3.5" font-size="7.9">seed</tspan><tspan dy="-3.5"></tspan></text>
+<line x1="14" y1="354" x2="546" y2="354" stroke="#dddddd" stroke-width="1"/>
+<text x="14.0" y="377.0" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#555555" text-anchor="start" >Primary</text>
+<text x="86.0" y="377.0" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#222222" text-anchor="start" ><tspan font-size="12.5">m</tspan><tspan dy="3.8" font-size="8.8">pr</tspan><tspan dy="-8.8" font-size="8.8">clock</tspan><tspan dy="5.0" font-size="12.5">  ∼  NB(λ</tspan><tspan dy="3.8" font-size="8.8">cl</tspan><tspan dy="-3.8" font-size="12.5"> Δt</tspan><tspan dy="3.8" font-size="8.8">pr</tspan><tspan dy="-3.8" font-size="12.5">)</tspan></text>
+<text x="292.0" y="377.0" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#C0392B" text-anchor="start" ><tspan font-size="12.5">m</tspan><tspan dy="3.8" font-size="8.8">pr</tspan><tspan dy="-8.8" font-size="8.8">gcv</tspan><tspan dy="5.0" font-size="12.5">  ∼  NB(λ</tspan><tspan dy="3.8" font-size="8.8">gcv</tspan><tspan dy="-3.8" font-size="12.5"> Δt</tspan><tspan dy="3.8" font-size="8.8">pr</tspan><tspan dy="-3.8" font-size="12.5">)</tspan></text>
+<text x="14.0" y="400.0" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#555555" text-anchor="start" >Relapse</text>
+<text x="86.0" y="400.0" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#222222" text-anchor="start" ><tspan font-size="12.5">m</tspan><tspan dy="3.8" font-size="8.8">rel</tspan><tspan dy="-8.8" font-size="8.8">clock</tspan><tspan dy="5.0" font-size="12.5">  ∼  NB(λ</tspan><tspan dy="3.8" font-size="8.8">cl</tspan><tspan dy="-3.8" font-size="12.5"> Δt</tspan><tspan dy="3.8" font-size="8.8">rel</tspan><tspan dy="-3.8" font-size="12.5">)</tspan></text>
+<text x="292.0" y="400.0" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#C0392B" text-anchor="start" ><tspan font-size="12.5">m</tspan><tspan dy="3.8" font-size="8.8">rel</tspan><tspan dy="-8.8" font-size="8.8">gcv</tspan><tspan dy="5.0" font-size="12.5">  ∼  NB(λ</tspan><tspan dy="3.8" font-size="8.8">gcv</tspan><tspan dy="-3.8" font-size="12.5"> (t</tspan><tspan dy="3.8" font-size="8.8">seed</tspan><tspan dy="-3.8" font-size="12.5"> − t</tspan><tspan dy="3.8" font-size="8.8">ECA</tspan><tspan dy="-3.8" font-size="12.5">))</tspan></text></g>
+<line x1="14" y1="420" x2="746" y2="420" stroke="#dddddd"/>
+<text x="380.0" y="446.0" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="middle" ><tspan font-size="12">λ</tspan><tspan dy="3.8" font-size="8.4">cl</tspan><tspan dy="-3.8" font-size="12"> = 2 l ω μ</tspan><tspan dy="3.8" font-size="8.4">cl</tspan><tspan dy="-3.8" font-size="12">  ·  λ</tspan><tspan dy="3.8" font-size="8.4">gcv</tspan><tspan dy="-3.8" font-size="12"> = 2 l ω μ</tspan><tspan dy="3.8" font-size="8.4">gcv</tspan><tspan dy="-3.8" font-size="12">  ·  Δt</tspan><tspan dy="3.8" font-size="8.4">pr</tspan><tspan dy="-3.8" font-size="12"> = t</tspan><tspan dy="3.8" font-size="8.4">MRCA,pr</tspan><tspan dy="-3.8" font-size="12"> − t</tspan><tspan dy="3.8" font-size="8.4">ECA</tspan><tspan dy="-3.8" font-size="12">  ·  Δt</tspan><tspan dy="3.8" font-size="8.4">rel</tspan><tspan dy="-3.8" font-size="12"> = t</tspan><tspan dy="3.8" font-size="8.4">MRCA,rel</tspan><tspan dy="-3.8" font-size="12"> − t</tspan><tspan dy="3.8" font-size="8.4">ECA</tspan><tspan dy="-3.8"></tspan></text>
+<text x="380.0" y="467.0" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="middle" ><tspan font-size="12">0 &lt; t</tspan><tspan dy="3.8" font-size="8.4">ECA</tspan><tspan dy="-3.8" font-size="12"> &lt; t</tspan><tspan dy="3.8" font-size="8.4">MRCA,pr</tspan><tspan dy="-3.8" font-size="12"> &lt; S</tspan><tspan dy="3.8" font-size="8.4">1</tspan><tspan dy="-3.8" font-size="12">  ·  t</tspan><tspan dy="3.8" font-size="8.4">ECA</tspan><tspan dy="-3.8" font-size="12"> &lt; t</tspan><tspan dy="3.8" font-size="8.4">MRCA,rel</tspan><tspan dy="-3.8" font-size="12"> &lt; S</tspan><tspan dy="3.8" font-size="8.4">2</tspan><tspan dy="-3.8" font-size="12">  ·  t</tspan><tspan dy="3.8" font-size="8.4">ECA</tspan><tspan dy="-3.8" font-size="12"> &lt; t</tspan><tspan dy="3.8" font-size="8.4">seed</tspan><tspan dy="-3.8" font-size="12"> &lt; t</tspan><tspan dy="3.8" font-size="8.4">MRCA,rel</tspan><tspan dy="-3.8"></tspan></text>
+<text x="380.0" y="488.0" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="middle" ><tspan font-size="12">N(S</tspan><tspan dy="3.8" font-size="8.4">2</tspan><tspan dy="-3.8" font-size="12">) ∼ Exp(r),  r = exp[−ω (S</tspan><tspan dy="3.8" font-size="8.4">2</tspan><tspan dy="-3.8" font-size="12"> − t</tspan><tspan dy="3.8" font-size="8.4">MRCA,rel</tspan><tspan dy="-3.8" font-size="12">)],  N</tspan><tspan dy="3.8" font-size="8.4">min</tspan><tspan dy="-3.8" font-size="12"> &lt; N(S</tspan><tspan dy="3.8" font-size="8.4">2</tspan><tspan dy="-3.8" font-size="12">) &lt; N</tspan><tspan dy="3.8" font-size="8.4">max</tspan><tspan dy="-3.8"></tspan></text>
+</svg>

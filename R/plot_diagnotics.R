@@ -9,14 +9,7 @@ get_variables_names = function(x){
   # variables of interest
   timing_vars <- summary$variable[startsWith(summary$variable, "t_") &!grepl("_tr", summary$variable)]
   ppc_vars = summary$variable[startsWith(summary$variable, "m_")]
-  ind = x$Input$Parameters %>% dplyr::filter(Name == "alpha_th_step") %>% nrow()
-  rates_vars = c("omega")
-  if (ind > 0){
-    rates_vars = c(rates_vars, paste0("mu_th_step[",1:ind,"]"))
-  }
-  if (grepl("driver", x$Input$Parameters$Name) %>% sum() > 1){
-    rates_vars = c(rates_vars, "mu_driver")
-  }
+  rates_vars = get_rates_vars(x)
   vars_of_interest = c(timing_vars, ppc_vars, rates_vars)
 
   convert_names_par = function(x, n){
@@ -64,7 +57,12 @@ get_cmdstanr_posterior = function(x, days_from=NULL, parameters=NULL){
   # Shift timing samples in dates or days from
   timing_pars = all_pars_df %>% dplyr::filter(type == "time")
   for (t in timing_pars$name_in_stan_model){
-    posterior_cp[,,t] = as.Date( convert_date_real(posterior_cp[,,t], x)) - as.Date(days_from)
+    if (is_colony_model(x)){
+      # already in days from the isolation
+      posterior_cp[,,t] = posterior_cp[,,t] - as.numeric(as.Date(days_from) - as.Date(x$Input$Time_origin))
+    }else{
+      posterior_cp[,,t] = as.Date( convert_date_real(posterior_cp[,,t], x)) - as.Date(days_from)
+    }
   }
 
   # Convert names of parameters

@@ -21,7 +21,8 @@ get_index_from_cna_length = function(x, len){
 #' @param drug_name if parameter == mu_th_step, name of the drug of interest
 #' @param quantiles vector of quantiles, default (5, 95)
 #'
-#' @return a dataframe summarising the inference results
+#' @return a dataframe summarising the inference results. Timings are dates, except for the
+#'  "CellColonies" model, where they are days from the single-cell isolation.
 #' @export
 #'
 #' @examples
@@ -36,14 +37,7 @@ get_fit_summary = function(x, parameter=NULL,
   # variables of interest
   timing_vars <- summary$variable[startsWith(summary$variable, "t_") &!grepl("_tr", summary$variable)]
   ppc_vars = summary$variable[startsWith(summary$variable, "m_")]
-  ind = x$Input$Parameters %>% dplyr::filter(Name == "alpha_th_step") %>% nrow()
-  rates_vars = c("omega")
-  if (ind > 0){
-    rates_vars = c(rates_vars, paste0("mu_th_step[",1:ind,"]"))
-  }
-  if (grepl("driver", x$Input$Parameters$Name) %>% sum() > 1){
-    rates_vars = c(rates_vars, "mu_driver")
-  }
+  rates_vars = get_rates_vars(x)
   vars_of_interest = c(timing_vars, ppc_vars, rates_vars)
 
   summary = summary %>% dplyr::filter(variable %in% vars_of_interest) %>% select(variable, median, mean, rhat, ess_bulk)
@@ -54,7 +48,7 @@ get_fit_summary = function(x, parameter=NULL,
                  "q1" = q[[paste0(quantiles[1],"%")]],
                  "q2" = q[[paste0(quantiles[2],"%")]]
                  )
-      if (f %in% timing_vars){
+      if (f %in% timing_vars & !is_colony_model(x)){
         q = q %>% dplyr::mutate(q1 = convert_date_real(x=x, date = q1),
                                 q2 = convert_date_real(x=x, date = q2))
       }
@@ -85,7 +79,8 @@ get_fit_summary = function(x, parameter=NULL,
   }
   new_names_ppc = sapply(ppc_vars, convert_names, x=x)
 
-  summary = summary %>%
+  # CellColonies: timings stay numeric (days from the single-cell isolation)
+  if (!is_colony_model(x)) summary = summary %>%
     dplyr::mutate(
       mean = ifelse(variable %in% timing_vars, convert_date_real(x=x, date = mean), mean),
       median = ifelse(variable %in% timing_vars, convert_date_real(x=x, date = median), median))
@@ -143,6 +138,10 @@ get_fit_summary = function(x, parameter=NULL,
 days_from = function(x, parameter, from, cna_length=NULL, quantiles = c(5,95)){
   # get_index_from_cna_length(x, cna_length)
   from_chosen_date = function(f) as.Date(f) - as.Date(from)
+  if (is_colony_model(x)){
+    shift = as.numeric(as.Date(from) - as.Date(x$Input$Time_origin))
+    from_chosen_date = function(f) f - shift
+  }
 
   get_fit_summary(x=x, parameter=parameter, cna_length=cna_length, quantiles=quantiles) %>%
     dplyr::select(!c("rhat", "ess_bulk", "variable")) %>%

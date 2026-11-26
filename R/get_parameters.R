@@ -161,6 +161,12 @@ get_cauchy_scales = function(x){
 
 get_parameter = function(x, name){
   par = x$Input$Parameters %>% dplyr::filter(Name == name) %>% pull(Value) %>% as.double()
+  if (length(par)==0 & is_colony_model(x)){
+    if (name == "omega_alpha") par = get_colony_growth_rate_prior(x)[["alpha"]]
+    if (name == "omega_beta") par = get_colony_growth_rate_prior(x)[["beta"]]
+    if (name == "rho_gcv_alpha") par = 2  # gamma(2, 1): mean 2, wide
+    if (name == "rho_gcv_beta") par = 1
+  }
   if (length(par)==0){
     if (name == "omega_alpha") par = get_growth_rate_prior_estimate(x)[["alpha"]]
     if (name == "omega_beta") par = get_growth_rate_prior_estimate(x)[["beta"]]

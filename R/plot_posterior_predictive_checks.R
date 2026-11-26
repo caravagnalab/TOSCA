@@ -153,6 +153,8 @@ plot_ppc_single_mut = function(x, mut1_real, mut2_real, rep_name1, rep_name2){
 #' plot_ppc(exampleFit)
 plot_ppc = function(x){
 
+  if (is_colony_model(x)) return(plot_ppc_colonies(x))
+
   posterior = get_inferred_parameters(x)
   m_rep_draws = colnames(posterior)[grepl('_rep', colnames(posterior))]
   training_data = get_inference_data(x, model = x$Fit$model_info$model_name,
