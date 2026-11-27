@@ -19,7 +19,8 @@ fit(
   initialisation = F,
   init_fun = NULL,
   max_mrca = NA,
-  reg_dormancy = 0
+  reg_dormancy = 0,
+  fixed_growth_rate = FALSE
 )
 }
 \arguments{
@@ -55,6 +56,11 @@ entry of the samples dataframe (the single-cell isolation).}
 \item{max_mrca}{maximun date for t_mrca}
 
 \item{reg_dormancy}{Boolean (0 or 1). If reg_dormancy = 0, a likelihood regularisation is imposed on the timing of dormancy end}
+
+\item{fixed_growth_rate}{Boolean, only for "CellColonies". If TRUE the division rate omega is fixed
+(parameter "omega", per day, or by default log(sqrt(N_min * N_max)) / (S2 - S1)) and the clock-like
+mutation rate mu_clock is inferred, with a gamma prior given by "mu_clock_alpha" / "mu_clock_beta"
+(by default mean = "mu_clock", shape 2). Default FALSE: mu_clock fixed and omega inferred.}
 }
 \value{
 TOSCA object

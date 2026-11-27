@@ -12,6 +12,10 @@
 #'  in-vitro single-cell colony models; the scenario (CC, GG, CG, GC) is deduced from the exposure to the
 #'  "Mutagenic" medium in the therapies dataframe, and all times are expressed in days from the first
 #'  entry of the samples dataframe (the single-cell isolation).
+#' @param fixed_growth_rate Boolean, only for "CellColonies". If TRUE the division rate omega is fixed
+#'  (parameter "omega", per day, or by default log(sqrt(N_min * N_max)) / (S2 - S1)) and the clock-like
+#'  mutation rate mu_clock is inferred, with a gamma prior given by "mu_clock_alpha" / "mu_clock_beta"
+#'  (by default mean = "mu_clock", shape 2). Default FALSE: mu_clock fixed and omega inferred.
 #' @param dormancy Boolean specifying if the model should include dormancy (available only for "CNA" model). The default is F
 #' @param verbose Boolen specifying if the fit function should output the iterations progression. The default is F.
 #' @param initialisation Boolean, default= F. If true, must specify an init_fun
@@ -59,20 +63,23 @@ fit = function(
     initialisation = F,
     init_fun = NULL,
     max_mrca = NA,
-    reg_dormancy = 0
+    reg_dormancy = 0,
+    fixed_growth_rate = FALSE
     ){
 
   scenario = NULL
   if (model_name == "CellColonies"){
     # all times are measured in days from the single-cell isolation (first sample)
     x$Input$Time_origin = get_colony_time_origin(x)
+    x$Input$Fixed_growth_rate = fixed_growth_rate
     scenario = get_colony_scenario(x)
-    cat(paste0("\nCellColonies model, scenario ", scenario, "\n"))
+    cat(paste0("\nCellColonies model, scenario ", scenario,
+               if (fixed_growth_rate) paste0(", fixed omega = ", signif(get_colony_fixed_omega(x), 3), " / day, mu_clock inferred") else "", "\n"))
   }
 
   if (!is.na(max_mrca)) max_mrca = convert_real_date(x, date = max_mrca)
   data = get_inference_data(x, model=model_name, dormancy = dormancy, max_mrca=max_mrca, reg_dormancy=reg_dormancy)
-  model = get_model(model_name=model_name, dormancy = dormancy, scenario = scenario)
+  model = get_model(model_name=model_name, dormancy = dormancy, scenario = scenario, fixed_growth_rate = fixed_growth_rate)
 
   cat("\n--- Start Sampling ---\n")
 
@@ -179,7 +186,8 @@ fit = function(
     #   ), # fit$summary(),
 
     'diagnostic_summary' = fit$diagnostic_summary(),
-    'model_info' = list('model_name'=model_name, 'dormancy'=dormancy, 'scenario'=scenario)
+    'model_info' = list('model_name'=model_name, 'dormancy'=dormancy, 'scenario'=scenario,
+                        'fixed_growth_rate'=isTRUE(x$Input$Fixed_growth_rate))
     #"stan_fit" = fit
   )
 

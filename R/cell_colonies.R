@@ -15,6 +15,9 @@
 #     the mutagenic medium is used, "<drug> primary" / "<drug> relapse"
 #     (e.g. "GCV primary"), counting the private clonal mutations of each
 #     sample attributed to the medium signature.
+#   * With fit(..., fixed_growth_rate = TRUE) omega is fixed ("omega" or
+#     derived from N_min / N_max) and mu_clock is inferred, with gamma prior
+#     "mu_clock_alpha" / "mu_clock_beta" (default: mean "mu_clock", shape 2).
 #   * Parameters: mu_clock, phi_clock, N_min / N_max (Index = second sample),
 #     optionally omega_alpha / omega_beta (per day) and, for scenarios with
 #     the mutagenic medium, phi_gcv and rho_gcv_alpha / rho_gcv_beta (gamma
@@ -75,6 +78,30 @@ get_colony_scenario = function(x){
   paste0(if (before) "G" else "C", if (after) "G" else "C")
 }
 
+# TRUE when the colony model is fitted with fixed omega and inferred mu_clock
+is_colony_fixed_growth = function(x){
+  is_colony_model(x) && isTRUE(x$Input$Fixed_growth_rate)
+}
+
+# Fixed division rate (per day): parameter "omega" if given, otherwise the
+# growth from a single cell at S1 to sqrt(N_min * N_max) cells at S2
+get_colony_fixed_omega = function(x){
+  omega = x$Input$Parameters %>% dplyr::filter(Name == "omega") %>% dplyr::pull(Value) %>% as.double()
+  if (length(omega) == 1) return(omega)
+  s = get_colony_samples(x)
+  n = get_N(x, "min")[2] * get_N(x, "max")[2]
+  days = as.numeric(as.Date(s$Date[3]) - as.Date(s$Date[2]))
+  log(sqrt(n)) / days
+}
+
+# Default gamma prior on mu_clock when fitting with fixed omega:
+# mean = "mu_clock" (if given), shape 2 (CV ~ 0.7)
+get_colony_mu_clock_prior = function(x){
+  mu = x$Input$Parameters %>% dplyr::filter(Name == "mu_clock") %>% dplyr::pull(Value) %>% as.double()
+  if (length(mu) != 1) return(list("alpha" = numeric(0), "beta" = numeric(0)))
+  list("alpha" = 2, "beta" = 2 / mu)
+}
+
 get_colony_growth_rate_prior = function(x){
   # Mean: growth from a single cell at S1 to sqrt(N_min * N_max) cells at S2
   s = get_colony_samples(x)
@@ -106,10 +133,16 @@ get_inference_data_colonies = function(x){
                                        paste0("mutations of Type '", drug, " relapse'"))
 
   data[['l_diploid']] = required(get_length(x), "diploid genome length (Karyotype '1:1')")
-  data[['mu_clock']] = required(get_mutation_rate(x, type = "clock"), "parameter 'mu_clock'")
-
-  data[['omega_alpha']] = get_parameter(x, "omega_alpha")
-  data[['omega_beta']] = get_parameter(x, "omega_beta")
+  if (is_colony_fixed_growth(x)){
+    data[['omega']] = required(get_colony_fixed_omega(x), "parameter 'omega' (or N_min / N_max)")
+    data[['mu_clock_alpha']] = required(get_parameter(x, "mu_clock_alpha"),
+                                        "prior on mu_clock: give 'mu_clock_alpha' and 'mu_clock_beta', or 'mu_clock' as prior mean")
+    data[['mu_clock_beta']] = required(get_parameter(x, "mu_clock_beta"), "parameter 'mu_clock_beta'")
+  } else {
+    data[['mu_clock']] = required(get_mutation_rate(x, type = "clock"), "parameter 'mu_clock'")
+    data[['omega_alpha']] = get_parameter(x, "omega_alpha")
+    data[['omega_beta']] = get_parameter(x, "omega_beta")
+  }
 
   data[['Sample_1']] = get_sample(x, sample = 1)
   data[['Sample_2']] = get_sample(x, sample = 2)

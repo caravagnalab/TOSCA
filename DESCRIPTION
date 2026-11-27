@@ -38,8 +38,8 @@ Suggests:
     rmarkdown,
     testthat (>= 3.0.0)
 VignetteBuilder: knitr
-RoxygenNote: 7.3.3
 Config/testthat/edition: 3
 Additional_repositories: https://mc-stan.org/r-packages/
 URL: https://caravagnalab.github.io/TOSCA/
 BugReports: https://github.com/caravagnalab/TOSCA/issues
+Config/roxygen2/version: 8.1.1

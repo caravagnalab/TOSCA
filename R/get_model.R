@@ -1,9 +1,9 @@
-get_model <- function(model_name='Driver', dormancy=F, scenario=NULL) {
+get_model <- function(model_name='Driver', dormancy=F, scenario=NULL, fixed_growth_rate=FALSE) {
 
   if (model_name=='CNA' & dormancy) model_name = "CNA_dormancy"
   if (model_name=='CellColonies'){
     if (is.null(scenario) || !(scenario %in% names(COLONY_MODELS))) stop("Unknown CellColonies scenario")
-    model_name = paste0(scenario, "_CellColonies")
+    model_name = paste0(scenario, "_CellColonies", if (fixed_growth_rate) "_mu" else "")
   }
 
   all_paths <- list(
@@ -13,7 +13,11 @@ get_model <- function(model_name='Driver', dormancy=F, scenario=NULL) {
     "CC_CellColonies" = "CC_CellColonies.stan",
     "GG_CellColonies" = "GG_CellColonies.stan",
     "CG_CellColonies" = "CG_CellColonies.stan",
-    "GC_CellColonies" = "GC_CellColonies.stan"
+    "GC_CellColonies" = "GC_CellColonies.stan",
+    "CC_CellColonies_mu" = "CC_CellColonies_mu.stan",
+    "GG_CellColonies_mu" = "GG_CellColonies_mu.stan",
+    "CG_CellColonies_mu" = "CG_CellColonies_mu.stan",
+    "GC_CellColonies_mu" = "GC_CellColonies_mu.stan"
   )
 
   if (!(model_name) %in% names(all_paths)) stop("model_name not recognized")

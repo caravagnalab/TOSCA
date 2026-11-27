@@ -166,6 +166,8 @@ get_parameter = function(x, name){
     if (name == "omega_beta") par = get_colony_growth_rate_prior(x)[["beta"]]
     if (name == "rho_gcv_alpha") par = 2  # gamma(2, 1): mean 2, wide
     if (name == "rho_gcv_beta") par = 1
+    if (name == "mu_clock_alpha") par = get_colony_mu_clock_prior(x)[["alpha"]]
+    if (name == "mu_clock_beta") par = get_colony_mu_clock_prior(x)[["beta"]]
   }
   if (length(par)==0){
     if (name == "omega_alpha") par = get_growth_rate_prior_estimate(x)[["alpha"]]

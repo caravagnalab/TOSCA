@@ -28,6 +28,10 @@ plot_prior_vs_posterior_single_parameter = function(x, parameter){
     alpha = get_parameter(x, "omega_alpha")
     beta = get_parameter(x, "omega_beta")
   }
+  if (parameter=="mu_clock"){
+    alpha = get_parameter(x, "mu_clock_alpha")
+    beta = get_parameter(x, "mu_clock_beta")
+  }
   if (parameter=="rho_gcv"){
     alpha = get_parameter(x, "rho_gcv_alpha")
     beta = get_parameter(x, "rho_gcv_beta")
@@ -81,6 +85,10 @@ plot_prior_vs_posterior_single_parameter = function(x, parameter){
     density_post_vs_prior = density_post_vs_prior +
       ggplot2::scale_x_continuous(name=bquote(.(rlang::sym(parameter))), breaks = scales::pretty_breaks(n=3) )
   }
+  if (parameter == "mu_clock") {
+    density_post_vs_prior = density_post_vs_prior +
+      ggplot2::scale_x_continuous(name=bquote(mu[clock]~"(per bp per division)"), breaks = scales::pretty_breaks(n=3) )
+  }
   if (parameter == "rho_gcv") {
     drug = get_colony_drug(x)
     density_post_vs_prior = density_post_vs_prior +
@@ -117,6 +125,7 @@ plot_prior_vs_posterior = function(x){
   is_mu_driver = grepl("mu_driver", colnames(posterior)) %>% sum()
   if (is_omega >= 1) parameters = c("omega", parameters)
   if (is_mu_driver == 1) parameters = c("mu_driver", parameters)
+  if (is_colony_fixed_growth(x)) parameters = c("mu_clock", parameters)
   if ("rho_gcv" %in% colnames(posterior)) parameters = c(parameters, "rho_gcv")
 
   n_mu_th = grepl("mu_th_step", colnames(posterior)) %>% sum()
