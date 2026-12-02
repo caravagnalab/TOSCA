@@ -20,7 +20,8 @@ fit(
   init_fun = NULL,
   max_mrca = NA,
   reg_dormancy = 0,
-  fixed_growth_rate = FALSE
+  fixed_growth_rate = FALSE,
+  truncal = FALSE
 )
 }
 \arguments{
@@ -61,6 +62,10 @@ entry of the samples dataframe (the single-cell isolation).}
 (parameter "omega", per day, or by default log(sqrt(N_min * N_max)) / (S2 - S1)) and the clock-like
 mutation rate mu_clock is inferred, with a gamma prior given by "mu_clock_alpha" / "mu_clock_beta"
 (by default mean = "mu_clock", shape 2). Default FALSE: mu_clock fixed and omega inferred.}
+
+\item{truncal}{Boolean, only for "CellColonies". If TRUE the truncal mutations (clonal in both
+samples, accumulated between the isolation and the ECA) enter the likelihood: Type "clock-like truncal"
+and, when the first medium is mutagenic, "<drug> truncal". Default FALSE.}
 }
 \value{
 TOSCA object

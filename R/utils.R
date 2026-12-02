@@ -48,10 +48,10 @@ check_genomic_input = function(mutations){
   for (k in 1:nrow(mutations)){
     if (! check_valid_karyotype(mutations$Karyotype[k])) stop(paste0("Invalid karyotype: ", k))
   }
-  mutation_types = c("clock-like primary", "clock-like relapse", "alpha", "beta", "driver")
+  mutation_types = c("clock-like primary", "clock-like relapse", "clock-like truncal", "alpha", "beta", "driver")
   non_standard_mutations = mutations$Type[!(mutations$Type %in% mutation_types)]
-  # "<drug> primary" / "<drug> relapse" are the medium-associated mutations of the CellColonies model
-  non_standard_mutations = non_standard_mutations[!grepl(" (primary|relapse)$", non_standard_mutations)]
+  # "<drug> primary" / "<drug> relapse" / "<drug> truncal" are the medium-associated mutations of the CellColonies model
+  non_standard_mutations = non_standard_mutations[!grepl(" (primary|relapse|truncal)$", non_standard_mutations)]
   if (length(non_standard_mutations > 0)) warning(paste0("Non-standard mutation type(s): ",
                                                          paste(non_standard_mutations, collapse = " , "),
                                                          ". If therapy-associated, ensure the name matches the corresponding entry in the Therapies dataframe. Valid reserved types: ",

@@ -15,6 +15,10 @@
 #     the mutagenic medium is used, "<drug> primary" / "<drug> relapse"
 #     (e.g. "GCV primary"), counting the private clonal mutations of each
 #     sample attributed to the medium signature.
+#   * With fit(..., truncal = TRUE) the truncal mutations - clonal in both
+#     samples, accumulated between the isolation (t0 = 0) and the ECA - enter
+#     the likelihood too: Types "clock-like truncal" and, when the first
+#     medium is mutagenic (GG, GC), "<drug> truncal".
 #   * With fit(..., fixed_growth_rate = TRUE) omega is fixed ("omega" or
 #     derived from N_min / N_max) and mu_clock is inferred, with gamma prior
 #     "mu_clock_alpha" / "mu_clock_beta" (default: mean "mu_clock", shape 2).
@@ -78,6 +82,11 @@ get_colony_scenario = function(x){
   paste0(if (before) "G" else "C", if (after) "G" else "C")
 }
 
+# TRUE when the colony model also uses the truncal mutations (t0 -> ECA)
+is_colony_truncal = function(x){
+  is_colony_model(x) && isTRUE(x$Input$Truncal)
+}
+
 # TRUE when the colony model is fitted with fixed omega and inferred mu_clock
 is_colony_fixed_growth = function(x){
   is_colony_model(x) && isTRUE(x$Input$Fixed_growth_rate)
@@ -128,6 +137,12 @@ get_inference_data_colonies = function(x){
   if (scenario %in% c("GG", "GC"))
     data[['m_gcv_primary']] = required(get_mutation(x, type = paste(drug, "primary")),
                                        paste0("mutations of Type '", drug, " primary'"))
+  if (is_colony_truncal(x)){
+    data[['m_clock_truncal']] = required(get_mutation(x, type = "clock-like truncal"), "mutations of Type 'clock-like truncal'")
+    if (scenario %in% c("GG", "GC"))
+      data[['m_gcv_truncal']] = required(get_mutation(x, type = paste(drug, "truncal")),
+                                         paste0("mutations of Type '", drug, " truncal'"))
+  }
   if (scenario != "CC")
     data[['m_gcv_relapse']] = required(get_mutation(x, type = paste(drug, "relapse")),
                                        paste0("mutations of Type '", drug, " relapse'"))
@@ -322,6 +337,8 @@ get_colony_ppc_pairs = function(vars){
   if ("m_gcv_primary" %in% vars) pairs[[length(pairs) + 1]] = c("m_clock_primary", "m_gcv_primary")
   if ("m_gcv_relapse" %in% vars) pairs[[length(pairs) + 1]] = c("m_clock_relapse", "m_gcv_relapse")
   if (!("m_gcv_primary" %in% vars)) pairs = c(list(c("m_clock_primary", "m_clock_relapse")), pairs)
+  if ("m_gcv_truncal" %in% vars) pairs = c(list(c("m_clock_truncal", "m_gcv_truncal")), pairs)
+  else if ("m_clock_truncal" %in% vars) pairs = c(list(c("m_clock_truncal", "m_clock_primary")), pairs)
   pairs
 }
 

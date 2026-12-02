@@ -1,9 +1,9 @@
-get_model <- function(model_name='Driver', dormancy=F, scenario=NULL, fixed_growth_rate=FALSE) {
+get_model <- function(model_name='Driver', dormancy=F, scenario=NULL, fixed_growth_rate=FALSE, truncal=FALSE) {
 
   if (model_name=='CNA' & dormancy) model_name = "CNA_dormancy"
   if (model_name=='CellColonies'){
     if (is.null(scenario) || !(scenario %in% names(COLONY_MODELS))) stop("Unknown CellColonies scenario")
-    model_name = paste0(scenario, "_CellColonies", if (fixed_growth_rate) "_mu" else "")
+    model_name = paste0(scenario, "_CellColonies", if (fixed_growth_rate) "_mu" else "", if (truncal) "_tr" else "")
   }
 
   all_paths <- list(
@@ -17,7 +17,15 @@ get_model <- function(model_name='Driver', dormancy=F, scenario=NULL, fixed_grow
     "CC_CellColonies_mu" = "CC_CellColonies_mu.stan",
     "GG_CellColonies_mu" = "GG_CellColonies_mu.stan",
     "CG_CellColonies_mu" = "CG_CellColonies_mu.stan",
-    "GC_CellColonies_mu" = "GC_CellColonies_mu.stan"
+    "GC_CellColonies_mu" = "GC_CellColonies_mu.stan",
+    "CC_CellColonies_tr" = "CC_CellColonies_tr.stan",
+    "GG_CellColonies_tr" = "GG_CellColonies_tr.stan",
+    "CG_CellColonies_tr" = "CG_CellColonies_tr.stan",
+    "GC_CellColonies_tr" = "GC_CellColonies_tr.stan",
+    "CC_CellColonies_mu_tr" = "CC_CellColonies_mu_tr.stan",
+    "GG_CellColonies_mu_tr" = "GG_CellColonies_mu_tr.stan",
+    "CG_CellColonies_mu_tr" = "CG_CellColonies_mu_tr.stan",
+    "GC_CellColonies_mu_tr" = "GC_CellColonies_mu_tr.stan"
   )
 
   if (!(model_name) %in% names(all_paths)) stop("model_name not recognized")
@@ -44,8 +52,9 @@ get_original_mutation_name = function(x, name, index){
   if (name == "m_clock_primary") original_name = x$Input$Mutations %>% dplyr::filter(Type=="clock-like primary") %>% pull(Name)
   if (name == "m_clock") original_name = x$Input$Mutations %>% dplyr::filter(Type=="clock-like relapse") %>% pull(Name)
   if (name == "m_clock_relapse") original_name = x$Input$Mutations %>% dplyr::filter(Type=="clock-like relapse") %>% pull(Name)
-  if (name %in% c("m_gcv_primary", "m_gcv_relapse")){
-    type = paste(get_colony_drug(x), if (name == "m_gcv_primary") "primary" else "relapse")
+  if (name == "m_clock_truncal") original_name = x$Input$Mutations %>% dplyr::filter(Type=="clock-like truncal") %>% pull(Name)
+  if (name %in% c("m_gcv_primary", "m_gcv_relapse", "m_gcv_truncal")){
+    type = paste(get_colony_drug(x), sub("^m_gcv_", "", name))
     original_name = x$Input$Mutations %>% dplyr::filter(Type==type) %>% pull(Name)
   }
 

@@ -4,7 +4,7 @@
 #'  1. Name (str), name of choosing for the cluster of mutations
 #'  2. Length (int), length of the genomic segment they sit on
 #'  3. Karyptype (str), karyotype of the genomic segment they sit as "Major:minor" (ex "1:1")
-#'  4. Type (str), one between the following: "clock-like primary", "clock-like relapse", "alpha", "beta", "driver", the name of the mutagenic drug to which they are associated as reported in the therapies dataframe
+#'  4. Type (str), one between the following: "clock-like primary", "clock-like relapse", "clock-like truncal" (CellColonies), "alpha", "beta", "driver", the name of the mutagenic drug to which they are associated as reported in the therapies dataframe
 #'  5. Value (int), number of mutations
 #' @param parameters data.frame with the parameters required for inference.
 #'  1. Name (str),

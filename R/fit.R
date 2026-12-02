@@ -16,6 +16,9 @@
 #'  (parameter "omega", per day, or by default log(sqrt(N_min * N_max)) / (S2 - S1)) and the clock-like
 #'  mutation rate mu_clock is inferred, with a gamma prior given by "mu_clock_alpha" / "mu_clock_beta"
 #'  (by default mean = "mu_clock", shape 2). Default FALSE: mu_clock fixed and omega inferred.
+#' @param truncal Boolean, only for "CellColonies". If TRUE the truncal mutations (clonal in both
+#'  samples, accumulated between the isolation and the ECA) enter the likelihood: Type "clock-like truncal"
+#'  and, when the first medium is mutagenic, "<drug> truncal". Default FALSE.
 #' @param dormancy Boolean specifying if the model should include dormancy (available only for "CNA" model). The default is F
 #' @param verbose Boolen specifying if the fit function should output the iterations progression. The default is F.
 #' @param initialisation Boolean, default= F. If true, must specify an init_fun
@@ -64,7 +67,8 @@ fit = function(
     init_fun = NULL,
     max_mrca = NA,
     reg_dormancy = 0,
-    fixed_growth_rate = FALSE
+    fixed_growth_rate = FALSE,
+    truncal = FALSE
     ){
 
   scenario = NULL
@@ -72,14 +76,16 @@ fit = function(
     # all times are measured in days from the single-cell isolation (first sample)
     x$Input$Time_origin = get_colony_time_origin(x)
     x$Input$Fixed_growth_rate = fixed_growth_rate
+    x$Input$Truncal = truncal
     scenario = get_colony_scenario(x)
     cat(paste0("\nCellColonies model, scenario ", scenario,
-               if (fixed_growth_rate) paste0(", fixed omega = ", signif(get_colony_fixed_omega(x), 3), " / day, mu_clock inferred") else "", "\n"))
+               if (fixed_growth_rate) paste0(", fixed omega = ", signif(get_colony_fixed_omega(x), 3), " / day, mu_clock inferred") else "",
+               if (truncal) ", with truncal mutations" else "", "\n"))
   }
 
   if (!is.na(max_mrca)) max_mrca = convert_real_date(x, date = max_mrca)
   data = get_inference_data(x, model=model_name, dormancy = dormancy, max_mrca=max_mrca, reg_dormancy=reg_dormancy)
-  model = get_model(model_name=model_name, dormancy = dormancy, scenario = scenario, fixed_growth_rate = fixed_growth_rate)
+  model = get_model(model_name=model_name, dormancy = dormancy, scenario = scenario, fixed_growth_rate = fixed_growth_rate, truncal = truncal)
 
   cat("\n--- Start Sampling ---\n")
 
@@ -187,7 +193,8 @@ fit = function(
 
     'diagnostic_summary' = fit$diagnostic_summary(),
     'model_info' = list('model_name'=model_name, 'dormancy'=dormancy, 'scenario'=scenario,
-                        'fixed_growth_rate'=isTRUE(x$Input$Fixed_growth_rate))
+                        'fixed_growth_rate'=isTRUE(x$Input$Fixed_growth_rate),
+                        'truncal'=isTRUE(x$Input$Truncal))
     #"stan_fit" = fit
   )
 

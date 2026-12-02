@@ -39,22 +39,30 @@ gcv_exposure = list(
 # Mutations: private clonal mutations of each sample.
 # Clock-like ones are "clock-like primary/relapse"; the GCV-signature ones are
 # "<medium name> primary/relapse" (here "GCV primary" / "GCV relapse").
-make_mutations = function(clock_primary, clock_relapse, gcv_primary = NA, gcv_relapse = NA){
+# Truncal mutations (clonal in both samples, accumulated between the isolation
+# and the ECA) are "clock-like truncal" and, when the first medium is GCV,
+# "GCV truncal"; they are used only by fit(..., truncal = TRUE).
+make_mutations = function(clock_primary, clock_relapse, gcv_primary = NA, gcv_relapse = NA,
+                          clock_truncal = NA, gcv_truncal = NA){
   m = data.frame(
-    Name = c("SBS clock primary", "SBS clock relapse", "SBS GCV primary", "SBS GCV relapse"),
+    Name = c("SBS clock primary", "SBS clock relapse", "SBS GCV primary", "SBS GCV relapse",
+             "SBS clock truncal", "SBS GCV truncal"),
     Length = 3e9,
     Karyotype = "1:1",
-    Type = c("clock-like primary", "clock-like relapse", "GCV primary", "GCV relapse"),
-    Value = c(clock_primary, clock_relapse, gcv_primary, gcv_relapse)
+    Type = c("clock-like primary", "clock-like relapse", "GCV primary", "GCV relapse",
+             "clock-like truncal", "GCV truncal"),
+    Value = c(clock_primary, clock_relapse, gcv_primary, gcv_relapse, clock_truncal, gcv_truncal)
   )
   m %>% filter(!is.na(Value))
 }
 
 mutations = list(
-  CC = make_mutations(clock_primary = 99,  clock_relapse = 161),
-  GG = make_mutations(clock_primary = 84,  clock_relapse = 231, gcv_primary = 222, gcv_relapse = 326),
-  CG = make_mutations(clock_primary = 110, clock_relapse = 197, gcv_relapse = 74),
-  GC = make_mutations(clock_primary = 128, clock_relapse = 145, gcv_primary = 194, gcv_relapse = 249)
+  CC = make_mutations(clock_primary = 99,  clock_relapse = 161, clock_truncal = 33),
+  GG = make_mutations(clock_primary = 84,  clock_relapse = 231, gcv_primary = 222, gcv_relapse = 326,
+                      clock_truncal = 47, gcv_truncal = 72),
+  CG = make_mutations(clock_primary = 110, clock_relapse = 197, gcv_relapse = 74, clock_truncal = 41),
+  GC = make_mutations(clock_primary = 128, clock_relapse = 145, gcv_primary = 194, gcv_relapse = 249,
+                      clock_truncal = 58, gcv_truncal = 84)
 )
 
 # Parameters (time unit: days).
@@ -90,9 +98,14 @@ for (scenario in c("CC", "GG", "CG", "GC")) {
     n_iterations = 2000,
     n_chains = 4,
     warm_up = 1000,
-    adapt_delta = 0.95
+    adapt_delta = 0.95,
+    truncal = FALSE           # TRUE: also use the truncal mutations (t0 -> ECA)
   )
 }
+# Two rate set-ups, both available with and without truncal mutations:
+#   fixed_growth_rate = FALSE  mu_clock fixed, omega inferred (gamma prior)
+#   fixed_growth_rate = TRUE   omega fixed, mu_clock inferred (gamma prior,
+#                              "mu_clock_alpha"/"mu_clock_beta" or mean "mu_clock")
 
 # ---- 3. Results ---------------------------------------------------------------
 
