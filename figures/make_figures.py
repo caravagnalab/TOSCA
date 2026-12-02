@@ -18,7 +18,7 @@ MED = {
 }
 
 # ---- geometry (single panel, local coordinates) ---------------------------
-PW, PH = 560, 432            # panel size
+PW, PH = 560, 458            # panel size
 X0, K = 62, 6.2              # x(t) = X0 + K * t   (t in days)
 S1, S2 = 40, 72
 T_ECA, T_MRCA_PR, T_MRCA_REL = 10, 30, 56
@@ -73,17 +73,24 @@ def M(src, size=12.5):
 EQ = {
     "clock": "m_{{{s}}}^{{clock}}  ∼  NB(λ_{{cl}} Δt_{{{s}}})",
     "gcv":   "m_{{{s}}}^{{gcv}}  ∼  NB(λ_{{gcv}} {dt})",
+    "truncal": "m_{{tr}}^{{{m}}}  ∼  NB(λ_{{{lam}}} Δt_{{0}})",
 }
 
 
 def equations(m1, m2, y0):
     """Likelihood lines (primary / relapse) for one scenario."""
     red = MED["G"]["col"]
-    rows = [("Primary", "pr", m1), ("Relapse", "rel", m2)]
+    rows = [("Truncal", "tr", m1), ("Primary", "pr", m1), ("Relapse", "rel", m2)]
     g = []
     for i, (lab, s, m) in enumerate(rows):
         y = y0 + 23 * i
         g.append(text(14, y, lab, size=12, anchor="start", weight="bold", fill="#555555"))
+        if s == "tr":
+            g.append(text(86, y, M(EQ["truncal"].format(m="clock", lam="cl")), anchor="start"))
+            if m1 == "G":
+                g.append(text(292, y, M(EQ["truncal"].format(m="gcv", lam="gcv")),
+                              anchor="start", fill=red))
+            continue
         g.append(text(86, y, M(EQ["clock"].format(s=s)), anchor="start"))
         # GCV-signature mutations on this branch?
         if s == "pr":
@@ -104,8 +111,9 @@ def equations(m1, m2, y0):
 SEP = "\u2003\u2003·\u2003\u2003"   # em spaces (plain spaces collapse in SVG)
 SHARED = [
     "λ_{cl} = 2 l ω μ_{cl}" + SEP + "λ_{gcv} = 2 l ω μ_{gcv}" + SEP +
+    "Δt_{0} = t_{ECA} − t_{0}" + SEP +
     "Δt_{pr} = t_{MRCA,pr} − t_{ECA}" + SEP + "Δt_{rel} = t_{MRCA,rel} − t_{ECA}",
-    "0 < t_{ECA} < t_{MRCA,pr} < S_{1}" + SEP + "t_{ECA} < t_{MRCA,rel} < S_{2}" + SEP + "{seed}",
+    "t_{0} = 0 < t_{ECA} < t_{MRCA,pr} < S_{1}" + SEP + "t_{ECA} < t_{MRCA,rel} < S_{2}" + SEP + "{seed}",
     "N(S_{2}) ∼ Exp(r),  r = exp[−ω (S_{2} − t_{MRCA,rel})],  N_{min} < N(S_{2}) < N_{max}",
 ]
 
@@ -179,18 +187,21 @@ def panel(m1, m2, letter=None):
     def lineage(xa, ya, xb, yb, c):
         return (f'<line x1="{xa:.1f}" y1="{ya}" x2="{xb:.1f}" y2="{yb}" stroke="{c}" '
                 f'stroke-width="2.2" stroke-dasharray="6 3.5" stroke-linecap="round"/>')
+    x0n = x(0)
+    g.append(lineage(x0n, Y_ECA, xe, Y_ECA, c1))   # truncal: isolation -> ECA
     g.append(lineage(xe, Y_ECA, xp, yp, c1))
     g.append(lineage(xe, Y_ECA, xs1, yf, c1))
     g.append(lineage(xs1, yf, xr, yr, c2))
 
     # event guides to the axis
-    for xx, yy in ((xe, Y_ECA), (xp, yp), (xr, yr)):
+    for xx, yy in ((x0n, Y_ECA), (xe, Y_ECA), (xp, yp), (xr, yr)):
         g.append(f'<line x1="{xx:.1f}" y1="{yy+6}" x2="{xx:.1f}" y2="{Y_AXIS}" stroke="{GREY}" '
                  f'stroke-width="0.9" stroke-dasharray="1.5 2.5"/>')
 
     # nodes
     def node(xx, yy, c):
         return f'<circle cx="{xx:.1f}" cy="{yy}" r="5.5" fill="{c}" stroke="#ffffff" stroke-width="1.5"/>'
+    g.append(node(x0n, Y_ECA, c1))
     g.append(node(xe, Y_ECA, c1))
     g.append(node(xp, yp, c1))
     g.append(node(xr, yr, c2))
@@ -200,7 +211,8 @@ def panel(m1, m2, letter=None):
     g.append(f'<circle cx="{xs1:.1f}" cy="{yf}" r="2.6" fill="{INK}"/>')
 
     # node labels
-    g.append(halo(xe - 9, Y_ECA - 9, "ECA", size=12.5, anchor="end", weight="bold"))
+    g.append(halo(x0n, Y_ECA - 12, sub("t", "0", 12.5), size=12.5, anchor="middle"))
+    g.append(halo(xe - 4, Y_ECA - 12, "ECA", size=12.5, anchor="middle", weight="bold"))
     g.append(halo(xp, yp - 11, "MRCA primary", size=12, anchor="middle", weight="bold", fill=c1))
     g.append(halo(xr - 4, yr - 13, "MRCA relapse", size=12, anchor="middle", weight="bold", fill=c2))
     flab = "seeding (medium switch)" if switch else "relapse founder"
@@ -220,7 +232,8 @@ def panel(m1, m2, letter=None):
         g.append(text(xx + 3, Y_AXIS - 7, sub("t", s, 12), size=12, anchor="start", fill="#555555"))
 
     # Δt brackets (coloured by the medium the lineage experiences)
-    yb1, yb2 = Y_AXIS + 40, Y_AXIS + 62
+    yb0, yb1, yb2 = Y_AXIS + 36, Y_AXIS + 58, Y_AXIS + 80
+    g.append(bracket(x0n, xe, yb0, [(x0n, xe, c1)], sub("Δt", "0", 12, italic=False)))
     g.append(bracket(xe, xp, yb1, [(xe, xp, c1)], sub("Δt", "pr", 12, italic=False)))
     segs = [(xe, xs1, c1), (xs1, xr, c2)] if switch else [(xe, xr, c1)]
     g.append(bracket(xe, xr, yb2, segs, sub("Δt", "rel", 12, italic=False)))
@@ -229,8 +242,8 @@ def panel(m1, m2, letter=None):
         g.append(text(xs1 + 4, yb2 + 15, sub("t", "seed", 11), size=11, anchor="middle", fill="#555555"))
 
     # likelihood
-    g.append(f'<line x1="14" y1="{Y_AXIS+92}" x2="{PW-14}" y2="{Y_AXIS+92}" stroke="#dddddd" stroke-width="1"/>')
-    g.append(equations(m1, m2, Y_AXIS + 115))
+    g.append(f'<line x1="14" y1="{Y_AXIS+106}" x2="{PW-14}" y2="{Y_AXIS+106}" stroke="#dddddd" stroke-width="1"/>')
+    g.append(equations(m1, m2, Y_AXIS + 127))
 
     return "\n".join(g)
 
