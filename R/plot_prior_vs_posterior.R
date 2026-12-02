@@ -125,7 +125,7 @@ plot_prior_vs_posterior = function(x){
   is_mu_driver = grepl("mu_driver", colnames(posterior)) %>% sum()
   if (is_omega >= 1) parameters = c("omega", parameters)
   if (is_mu_driver == 1) parameters = c("mu_driver", parameters)
-  if (is_colony_fixed_growth(x)) parameters = c("mu_clock", parameters)
+  if (is_colony_infer_mu(x)) parameters = c("mu_clock", parameters)
   if ("rho_gcv" %in% colnames(posterior)) parameters = c(parameters, "rho_gcv")
 
   n_mu_th = grepl("mu_th_step", colnames(posterior)) %>% sum()

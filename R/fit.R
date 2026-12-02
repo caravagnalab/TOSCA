@@ -12,10 +12,11 @@
 #'  in-vitro single-cell colony models; the scenario (CC, GG, CG, GC) is deduced from the exposure to the
 #'  "Mutagenic" medium in the therapies dataframe, and all times are expressed in days from the first
 #'  entry of the samples dataframe (the single-cell isolation).
-#' @param fixed_growth_rate Boolean, only for "CellColonies". If TRUE the division rate omega is fixed
-#'  (parameter "omega", per day, or by default log(sqrt(N_min * N_max)) / (S2 - S1)) and the clock-like
-#'  mutation rate mu_clock is inferred, with a gamma prior given by "mu_clock_alpha" / "mu_clock_beta"
-#'  (by default mean = "mu_clock", shape 2). Default FALSE: mu_clock fixed and omega inferred.
+#' @param infer_mu_clock Boolean, only for "CellColonies". If TRUE the clock-like mutation rate mu_clock
+#'  is inferred, with a gamma prior given by "mu_clock_alpha" / "mu_clock_beta" (by default mean = "mu_clock",
+#'  shape 2), together with the division rate omega (gamma prior "omega_alpha" / "omega_beta", by default
+#'  derived from N_min / N_max). Default FALSE: mu_clock fixed to "mu_clock" and omega inferred.
+#' @param fixed_growth_rate Deprecated, use infer_mu_clock (omega is now always inferred).
 #' @param truncal Boolean, only for "CellColonies". If TRUE the truncal mutations (clonal in both
 #'  samples, accumulated between the isolation and the ECA) enter the likelihood: Type "clock-like truncal"
 #'  and, when the first medium is mutagenic, "<drug> truncal". Default FALSE.
@@ -67,25 +68,31 @@ fit = function(
     init_fun = NULL,
     max_mrca = NA,
     reg_dormancy = 0,
-    fixed_growth_rate = FALSE,
-    truncal = FALSE
+    infer_mu_clock = FALSE,
+    truncal = FALSE,
+    fixed_growth_rate = NULL
     ){
+
+  if (!is.null(fixed_growth_rate)){
+    warning("'fixed_growth_rate' is deprecated: use 'infer_mu_clock' (omega is now always inferred).", call. = FALSE)
+    infer_mu_clock = fixed_growth_rate
+  }
 
   scenario = NULL
   if (model_name == "CellColonies"){
     # all times are measured in days from the single-cell isolation (first sample)
     x$Input$Time_origin = get_colony_time_origin(x)
-    x$Input$Fixed_growth_rate = fixed_growth_rate
+    x$Input$Infer_mu_clock = infer_mu_clock
     x$Input$Truncal = truncal
     scenario = get_colony_scenario(x)
     cat(paste0("\nCellColonies model, scenario ", scenario,
-               if (fixed_growth_rate) paste0(", fixed omega = ", signif(get_colony_fixed_omega(x), 3), " / day, mu_clock inferred") else "",
+               if (infer_mu_clock) ", mu_clock and omega inferred" else "",
                if (truncal) ", with truncal mutations" else "", "\n"))
   }
 
   if (!is.na(max_mrca)) max_mrca = convert_real_date(x, date = max_mrca)
   data = get_inference_data(x, model=model_name, dormancy = dormancy, max_mrca=max_mrca, reg_dormancy=reg_dormancy)
-  model = get_model(model_name=model_name, dormancy = dormancy, scenario = scenario, fixed_growth_rate = fixed_growth_rate, truncal = truncal)
+  model = get_model(model_name=model_name, dormancy = dormancy, scenario = scenario, infer_mu_clock = infer_mu_clock, truncal = truncal)
 
   cat("\n--- Start Sampling ---\n")
 
@@ -193,7 +200,7 @@ fit = function(
 
     'diagnostic_summary' = fit$diagnostic_summary(),
     'model_info' = list('model_name'=model_name, 'dormancy'=dormancy, 'scenario'=scenario,
-                        'fixed_growth_rate'=isTRUE(x$Input$Fixed_growth_rate),
+                        'infer_mu_clock'=isTRUE(x$Input$Infer_mu_clock),
                         'truncal'=isTRUE(x$Input$Truncal))
     #"stan_fit" = fit
   )

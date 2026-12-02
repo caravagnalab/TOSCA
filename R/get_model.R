@@ -1,9 +1,9 @@
-get_model <- function(model_name='Driver', dormancy=F, scenario=NULL, fixed_growth_rate=FALSE, truncal=FALSE) {
+get_model <- function(model_name='Driver', dormancy=F, scenario=NULL, infer_mu_clock=FALSE, truncal=FALSE) {
 
   if (model_name=='CNA' & dormancy) model_name = "CNA_dormancy"
   if (model_name=='CellColonies'){
     if (is.null(scenario) || !(scenario %in% names(COLONY_MODELS))) stop("Unknown CellColonies scenario")
-    model_name = paste0(scenario, "_CellColonies", if (fixed_growth_rate) "_mu" else "", if (truncal) "_tr" else "")
+    model_name = paste0(scenario, "_CellColonies", if (infer_mu_clock) "_mu" else "", if (truncal) "_tr" else "")
   }
 
   all_paths <- list(

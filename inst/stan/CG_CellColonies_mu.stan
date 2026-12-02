@@ -1,6 +1,7 @@
-// Fixed growth rate version of the CG model: omega is given as data
-// (e.g. log(N) / (S2 - S1) from the measured cell count) and the clock-like
-// mutation rate mu_clock (per bp per division) is inferred with a gamma prior.
+// Inferred mutation rate version of the CG model: both the clock-like mutation
+// rate mu_clock (per bp per division) and the division rate omega (per day) are
+// inferred, each with a gamma prior. The counts only see their product
+// (lambda = 2 l omega mu); omega is also constrained by the cell number at S2.
 // mu_clock is sampled on the 1e-9 scale for numerical stability.
 // Scenario C>G : DMSO (0 -> S1) then GCV (S1 -> S2)
 // The relapse lineage starts accumulating GCV-signature mutations at t_seed
@@ -17,7 +18,8 @@ data{
   int<lower=0> m_gcv_relapse;
 
   real<lower=0> l_diploid;
-  real<lower=0> omega;              // fixed division rate (per day)
+  real<lower=0> omega_alpha;        // gamma prior on the division rate omega (per day)
+  real<lower=0> omega_beta;
   real<lower=0> mu_clock_alpha;     // gamma prior on mu_clock (per bp per division)
   real<lower=0> mu_clock_beta;
 
@@ -48,6 +50,7 @@ parameters{
   real<lower=t_seed, upper=Sample_2> t_mrca_relapse;
 
   real<lower=0> mu_clock_scaled;
+  real<lower=0> omega;
   real<lower=0> rho_gcv;
 }
 
@@ -64,6 +67,7 @@ transformed parameters{
 model{
   // Priors
   mu_clock_scaled ~ gamma(mu_clock_alpha, mu_clock_beta * mu_scale);
+  omega ~ gamma(omega_alpha, omega_beta);
   rho_gcv ~ gamma(rho_gcv_alpha, rho_gcv_beta);
   t_eca ~ uniform(0, Sample_1);
   t_mrca_primary ~ uniform(t_eca, Sample_1);

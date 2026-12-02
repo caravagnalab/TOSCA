@@ -19,9 +19,9 @@
 #     samples, accumulated between the isolation (t0 = 0) and the ECA - enter
 #     the likelihood too: Types "clock-like truncal" and, when the first
 #     medium is mutagenic (GG, GC), "<drug> truncal".
-#   * With fit(..., fixed_growth_rate = TRUE) omega is fixed ("omega" or
-#     derived from N_min / N_max) and mu_clock is inferred, with gamma prior
-#     "mu_clock_alpha" / "mu_clock_beta" (default: mean "mu_clock", shape 2).
+#   * With fit(..., infer_mu_clock = TRUE) mu_clock is inferred too, with
+#     gamma prior "mu_clock_alpha" / "mu_clock_beta" (default: mean
+#     "mu_clock", shape 2), together with omega (gamma prior as below).
 #   * Parameters: mu_clock, phi_clock, N_min / N_max (Index = second sample),
 #     optionally omega_alpha / omega_beta (per day) and, for scenarios with
 #     the mutagenic medium, phi_gcv and rho_gcv_alpha / rho_gcv_beta (gamma
@@ -87,23 +87,12 @@ is_colony_truncal = function(x){
   is_colony_model(x) && isTRUE(x$Input$Truncal)
 }
 
-# TRUE when the colony model is fitted with fixed omega and inferred mu_clock
-is_colony_fixed_growth = function(x){
-  is_colony_model(x) && isTRUE(x$Input$Fixed_growth_rate)
+# TRUE when the colony model infers mu_clock (as well as omega)
+is_colony_infer_mu = function(x){
+  is_colony_model(x) && isTRUE(x$Input$Infer_mu_clock)
 }
 
-# Fixed division rate (per day): parameter "omega" if given, otherwise the
-# growth from a single cell at S1 to sqrt(N_min * N_max) cells at S2
-get_colony_fixed_omega = function(x){
-  omega = x$Input$Parameters %>% dplyr::filter(Name == "omega") %>% dplyr::pull(Value) %>% as.double()
-  if (length(omega) == 1) return(omega)
-  s = get_colony_samples(x)
-  n = get_N(x, "min")[2] * get_N(x, "max")[2]
-  days = as.numeric(as.Date(s$Date[3]) - as.Date(s$Date[2]))
-  log(sqrt(n)) / days
-}
-
-# Default gamma prior on mu_clock when fitting with fixed omega:
+# Default gamma prior on mu_clock when it is inferred:
 # mean = "mu_clock" (if given), shape 2 (CV ~ 0.7)
 get_colony_mu_clock_prior = function(x){
   mu = x$Input$Parameters %>% dplyr::filter(Name == "mu_clock") %>% dplyr::pull(Value) %>% as.double()
@@ -148,16 +137,15 @@ get_inference_data_colonies = function(x){
                                        paste0("mutations of Type '", drug, " relapse'"))
 
   data[['l_diploid']] = required(get_length(x), "diploid genome length (Karyotype '1:1')")
-  if (is_colony_fixed_growth(x)){
-    data[['omega']] = required(get_colony_fixed_omega(x), "parameter 'omega' (or N_min / N_max)")
+  if (is_colony_infer_mu(x)){
     data[['mu_clock_alpha']] = required(get_parameter(x, "mu_clock_alpha"),
                                         "prior on mu_clock: give 'mu_clock_alpha' and 'mu_clock_beta', or 'mu_clock' as prior mean")
     data[['mu_clock_beta']] = required(get_parameter(x, "mu_clock_beta"), "parameter 'mu_clock_beta'")
   } else {
     data[['mu_clock']] = required(get_mutation_rate(x, type = "clock"), "parameter 'mu_clock'")
-    data[['omega_alpha']] = get_parameter(x, "omega_alpha")
-    data[['omega_beta']] = get_parameter(x, "omega_beta")
   }
+  data[['omega_alpha']] = get_parameter(x, "omega_alpha")
+  data[['omega_beta']] = get_parameter(x, "omega_beta")
 
   data[['Sample_1']] = get_sample(x, sample = 1)
   data[['Sample_2']] = get_sample(x, sample = 2)

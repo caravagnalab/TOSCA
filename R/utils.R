@@ -90,7 +90,6 @@ check_parameters_input = function(parameters){
     "phi_gcv",
     "rho_gcv_alpha",
     "rho_gcv_beta",
-    "omega",
     "mu_clock_alpha",
     "mu_clock_beta"
   )
@@ -229,7 +228,7 @@ get_number_of_cna = function(x){
 
 # Rate parameters reported in summaries and diagnostics
 get_rates_vars = function(x){
-  rates_vars = if (is_colony_fixed_growth(x)) c("mu_clock") else c("omega")
+  rates_vars = if (is_colony_infer_mu(x)) c("omega", "mu_clock") else c("omega")
   ind = x$Input$Parameters %>% dplyr::filter(Name == "alpha_th_step") %>% nrow()
   if (ind > 0){
     rates_vars = c(rates_vars, paste0("mu_th_step[",1:ind,"]"))

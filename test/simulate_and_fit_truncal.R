@@ -1,7 +1,7 @@
 # Does adding the truncal mutations (t0 -> ECA) improve the CellColonies fits?
 # Simulates data with known times from each scenario and fits the four
 # variants of each model:
-#   base / truncal  x  mu_clock fixed (omega inferred) / mu_clock inferred (omega fixed)
+#   base / truncal  x  mu_clock fixed / mu_clock inferred (omega always inferred)
 # then reports, per scenario and variant, the error of the posterior median,
 # the width of the 90% interval and its coverage, averaged over replicates.
 # Usage: Rscript test/simulate_and_fit_truncal.R   (from the project folder)
@@ -16,8 +16,8 @@ const <- list(l_diploid = 6e9, Sample_1 = 40, Sample_2 = 72,
               phi_clock = 0.01, phi_gcv = 0.01)
 # mu_clock fixed, omega inferred
 const_fixed_mu <- list(mu_clock = truth$mu_clock, omega_alpha = 7, omega_beta = 10)    # prior mean 0.7 / day
-# omega fixed, mu_clock inferred
-const_infer_mu <- list(omega = truth$omega, mu_clock_alpha = 2, mu_clock_beta = 2 / truth$mu_clock)
+# mu_clock and omega both inferred (mu_clock prior: mean = truth, shape 2)
+const_infer_mu <- list(omega_alpha = 7, omega_beta = 10, mu_clock_alpha = 2, mu_clock_beta = 2 / truth$mu_clock)
 
 lam_cl  <- 2 * const$l_diploid * truth$omega * truth$mu_clock
 lam_gcv <- lam_cl * truth$rho_gcv
@@ -58,7 +58,7 @@ for (sc in c("CC", "GG", "CG", "GC")) for (r in seq_len(n_rep)) {
     fit <- get_mod(sc, v$rate, v$truncal)$sample(
       data = data, chains = 4, parallel_chains = 4, iter_warmup = 1000, iter_sampling = 1000,
       adapt_delta = 0.95, refresh = 0, show_messages = FALSE, show_exceptions = FALSE, seed = r)
-    # inferred parameters only (omega is data when mu_clock is inferred, and vice versa)
+    # inferred parameters only
     p <- setdiff(intersect(pars, fit$metadata()$stan_variables), names(data))
     s <- fit$summary(p, "median", ~quantile(.x, c(.05, .95)), "rhat")
     names(s)[3:4] <- c("q05", "q95")
@@ -86,7 +86,7 @@ summ <- res %>% group_by(rate, scenario, variable, model) %>%
 
 options(width = 200)
 for (rt in unique(summ$rate)) {
-  cat("\n=====", if (rt == "fixed_mu") "mu_clock FIXED, omega inferred" else "omega FIXED, mu_clock inferred",
+  cat("\n=====", if (rt == "fixed_mu") "mu_clock FIXED, omega inferred" else "mu_clock AND omega inferred",
       "=====  (mean over", n_rep, "replicates; mu_clock in 1e-10 units)\n")
   print(as.data.frame(summ %>% filter(rate == rt) %>% select(-rate)), digits = 3, row.names = FALSE)
 }

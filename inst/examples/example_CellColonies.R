@@ -103,9 +103,9 @@ for (scenario in c("CC", "GG", "CG", "GC")) {
   )
 }
 # Two rate set-ups, both available with and without truncal mutations:
-#   fixed_growth_rate = FALSE  mu_clock fixed, omega inferred (gamma prior)
-#   fixed_growth_rate = TRUE   omega fixed, mu_clock inferred (gamma prior,
-#                              "mu_clock_alpha"/"mu_clock_beta" or mean "mu_clock")
+#   infer_mu_clock = FALSE  mu_clock fixed, omega inferred (gamma prior)
+#   infer_mu_clock = TRUE   mu_clock and omega both inferred (gamma priors;
+#                           "mu_clock_alpha"/"mu_clock_beta" or mean "mu_clock")
 
 # ---- 3. Results ---------------------------------------------------------------
 
