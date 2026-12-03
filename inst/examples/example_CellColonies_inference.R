@@ -83,14 +83,17 @@ parameters = data.frame(
   Name  = c("mu_clock_alpha", "mu_clock_beta",
             "omega_alpha", "omega_beta",
             "rho_gcv_alpha", "rho_gcv_beta",
+            "N_min", "N_max",          # cells at the first sample (optional)
             "N_min", "N_max",          # cells at the second sample
             "phi_clock", "phi_gcv"),   # negative-binomial overdispersion
   Value = c(mu_prior[["alpha"]], mu_prior[["beta"]],
             omega_prior[["alpha"]], omega_prior[["beta"]],
             rho_prior[["alpha"]], rho_prior[["beta"]],
             1e6, 1e7,
+            1e6, 1e7,
             0.01, 0.01),
-  Index = c(NA, NA, NA, NA, NA, NA, "Relapse", "Relapse", NA, NA)
+  # Index of N_min / N_max = the sample's Name in 'samples'
+  Index = c(NA, NA, NA, NA, NA, NA, "Primary", "Primary", "Relapse", "Relapse", NA, NA)
 )
 
 # ---- 4. Fit -----------------------------------------------------------------

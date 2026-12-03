@@ -29,6 +29,10 @@ data{
 
   real<lower=0> N_min;
   real<lower=N_min> N_max;
+  // cell number range at Sample_1 (optional: use_N_primary = 0 skips the penalty)
+  int<lower=0, upper=1> use_N_primary;
+  real<lower=0> N_min_primary;
+  real<lower=N_min_primary> N_max_primary;
 
   real<lower=0> phi_clock;
   real<lower=0> phi_gcv;
@@ -80,6 +84,12 @@ model{
     real r = exp(-omega * (Sample_2 - t_mrca_relapse));
     target += log_diff_exp(-r * N_min, -r * N_max);
   }
+  // Population-size penalty at Sample_1, from the primary MRCA:
+  // N(Sample_1) ~ Exp(rate = exp(-omega * (Sample_1 - t_mrca_primary)))
+  if (use_N_primary == 1) {
+    real r1 = exp(-omega * (Sample_1 - t_mrca_primary));
+    target += log_diff_exp(-r1 * N_min_primary, -r1 * N_max_primary);
+  }
 }
 
 generated quantities{
@@ -88,4 +98,5 @@ generated quantities{
   int<lower=0> m_clock_relapse_rep = neg_binomial_2_rng(lambda_clock * delta_t_relapse + eps, shape_clock);
   int<lower=0> m_gcv_relapse_rep   = neg_binomial_2_rng(lambda_gcv   * delta_t_relapse + eps, shape_gcv);
   real N_relapse_rep = exponential_rng(exp(-omega * (Sample_2 - t_mrca_relapse)));
+  real N_primary_rep = exponential_rng(exp(-omega * (Sample_1 - t_mrca_primary)));
 }

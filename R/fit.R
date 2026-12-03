@@ -87,7 +87,8 @@ fit = function(
     scenario = get_colony_scenario(x)
     cat(paste0("\nCellColonies model, scenario ", scenario,
                if (infer_mu_clock) ", mu_clock and omega inferred" else "",
-               if (truncal) ", with truncal mutations" else "", "\n"))
+               if (truncal) ", with truncal mutations" else "",
+               if (all(!is.na(get_N(x, "min")))) paste0(", cell number penalty at both samples") else "", "\n"))
   }
 
   if (!is.na(max_mrca)) max_mrca = convert_real_date(x, date = max_mrca)

@@ -22,7 +22,9 @@
 #   * With fit(..., infer_mu_clock = TRUE) mu_clock is inferred too, with
 #     gamma prior "mu_clock_alpha" / "mu_clock_beta" (default: mean
 #     "mu_clock", shape 2), together with omega (gamma prior as below).
-#   * Parameters: mu_clock, phi_clock, N_min / N_max (Index = second sample),
+#   * Parameters: mu_clock, phi_clock, N_min / N_max (Index = name of the
+#     second sample; optionally also a pair with Index = name of the first
+#     sample, which adds the cell-number penalty at the first sample),
 #     optionally omega_alpha / omega_beta (per day) and, for scenarios with
 #     the mutagenic medium, phi_gcv and rho_gcv_alpha / rho_gcv_beta (gamma
 #     prior on rho_gcv = mu_gcv / mu_clock).
@@ -150,8 +152,20 @@ get_inference_data_colonies = function(x){
   data[['Sample_1']] = get_sample(x, sample = 1)
   data[['Sample_2']] = get_sample(x, sample = 2)
 
-  data[['N_min']] = required(get_N(x, which = "min")[2], "parameter 'N_min' of the second sample")
-  data[['N_max']] = required(get_N(x, which = "max")[2], "parameter 'N_max' of the second sample")
+  s = get_colony_samples(x)
+  n_min = get_N(x, which = "min")
+  n_max = get_N(x, which = "max")
+  index_hint = function(i) paste0("(Index = '", s$Name[i + 1], "', the name of that sample in 'samples')")
+  data[['N_min']] = required(n_min[2], paste("parameter 'N_min' of the second sample", index_hint(2)))
+  data[['N_max']] = required(n_max[2], paste("parameter 'N_max' of the second sample", index_hint(2)))
+
+  # Optional cell-number range at the first sample
+  if (xor(is.na(n_min[1]), is.na(n_max[1])))
+    stop("CellColonies model: give both 'N_min' and 'N_max' of the first sample ", index_hint(1),
+         ", or neither", call. = FALSE)
+  data[['use_N_primary']] = as.integer(!is.na(n_min[1]))
+  data[['N_min_primary']] = if (is.na(n_min[1])) 1 else n_min[1]
+  data[['N_max_primary']] = if (is.na(n_max[1])) 2 else n_max[1]
 
   data[['phi_clock']] = required(get_phi(x, "clock"), "parameter 'phi_clock'")
 
