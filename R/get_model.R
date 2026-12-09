@@ -1,9 +1,16 @@
-get_model <- function(model_name='Driver', dormancy=F, scenario=NULL, infer_mu_clock=FALSE, truncal=FALSE) {
+get_model <- function(model_name='Driver', dormancy=F, scenario=NULL, infer_mu_clock=FALSE, truncal=FALSE,
+                      clonal_structure="M1") {
 
   if (model_name=='CNA' & dormancy) model_name = "CNA_dormancy"
   if (model_name=='CellColonies'){
     if (is.null(scenario) || !(scenario %in% names(COLONY_MODELS))) stop("Unknown CellColonies scenario")
-    model_name = paste0(scenario, "_CellColonies", if (infer_mu_clock) "_mu" else "", if (truncal) "_tr" else "")
+    model_name = if (clonal_structure == "M2") {
+      # one model for the four scenarios (media passed as data); the truncal
+      # mutations are an optional likelihood term, switched on in the data
+      paste0("CellColonies_M2", if (infer_mu_clock) "_mu" else "")
+    } else {
+      paste0(scenario, "_CellColonies", if (infer_mu_clock) "_mu" else "", if (truncal) "_tr" else "")
+    }
   }
 
   all_paths <- list(
@@ -25,7 +32,9 @@ get_model <- function(model_name='Driver', dormancy=F, scenario=NULL, infer_mu_c
     "CC_CellColonies_mu_tr" = "CC_CellColonies_mu_tr.stan",
     "GG_CellColonies_mu_tr" = "GG_CellColonies_mu_tr.stan",
     "CG_CellColonies_mu_tr" = "CG_CellColonies_mu_tr.stan",
-    "GC_CellColonies_mu_tr" = "GC_CellColonies_mu_tr.stan"
+    "GC_CellColonies_mu_tr" = "GC_CellColonies_mu_tr.stan",
+    "CellColonies_M2" = "CellColonies_M2.stan",
+    "CellColonies_M2_mu" = "CellColonies_M2_mu.stan"
   )
 
   if (!(model_name) %in% names(all_paths)) stop("model_name not recognized")

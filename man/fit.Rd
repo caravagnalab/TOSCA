@@ -22,6 +22,7 @@ fit(
   reg_dormancy = 0,
   infer_mu_clock = FALSE,
   truncal = FALSE,
+  clonal_structure = "M1",
   fixed_growth_rate = NULL
 )
 }
@@ -67,6 +68,16 @@ derived from N_min / N_max). Default FALSE: mu_clock fixed to "mu_clock" and ome
 \item{truncal}{Boolean, only for "CellColonies". If TRUE the truncal mutations (clonal in both
 samples, accumulated between the isolation and the ECA) enter the likelihood: Type "clock-like truncal"
 and, when the first medium is mutagenic, "<drug> truncal". Default FALSE.}
+
+\item{clonal_structure}{Only for "CellColonies": clonal structure of the two samples.
+"M1" (default): the ECA and the MRCA of the first sample are distinct cells, so the first sample has
+private clonal mutations (Types "clock-like primary", "<drug> primary"), as in the original model.
+"M2": the ECA is the MRCA of the first sample, which has no private clonal mutations; the second sample
+descends from a single cell picked at the first sample, and its private clonal mutations ("clock-like
+relapse", "<drug> relapse") accumulate from the ECA to its MRCA, in the first medium up to the pick
+and in the second medium after it. With truncal = TRUE only the mutagenic-medium truncal mutations
+("<drug> truncal", scenarios GG and GC) are used: the clock-like truncal ones include the history of
+the founder cell before the isolation. See figures/clonal_models_all.svg in the TOSCA repository.}
 
 \item{fixed_growth_rate}{Deprecated, use infer_mu_clock (omega is now always inferred).}
 }

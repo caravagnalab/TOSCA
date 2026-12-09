@@ -9,7 +9,9 @@ plot_expected_N = function(x){
   posterior = get_inferred_parameters(x) %>% dplyr::as_tibble()
   t_mrca = if ("t_mrca" %in% colnames(posterior)) posterior$t_mrca else posterior$t_mrca_relapse
   N_rel = exp(posterior$omega*( get_sample(x, sample =2)-t_mrca))
-  N_pre = exp(posterior$omega*( get_sample(x, sample =1)-posterior$t_mrca_primary))
+  # the first sample grows from its MRCA (the ECA in the CellColonies M2 structure)
+  t_mrca_pre = if ("t_mrca_primary" %in% colnames(posterior)) posterior$t_mrca_primary else posterior$t_eca
+  N_pre = exp(posterior$omega*( get_sample(x, sample =1)-t_mrca_pre))
 
   if (nrow(x$Input$Samples)>2) i = 1 else i=0
   primary_name = (x$Input$Samples %>% pull(Name))[1+i] #%>% dplyr::filter(Clinical.name == "Sample", Clinical.type == "1") %>% dplyr::pull(Clinical.original.name)

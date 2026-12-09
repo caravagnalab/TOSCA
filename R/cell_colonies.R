@@ -22,6 +22,10 @@
 #   * With fit(..., infer_mu_clock = TRUE) mu_clock is inferred too, with
 #     gamma prior "mu_clock_alpha" / "mu_clock_beta" (default: mean
 #     "mu_clock", shape 2), together with omega (gamma prior as below).
+#   * With fit(..., clonal_structure = "M2") the ECA is the MRCA of the first
+#     sample (no private clonal mutations there): only the "relapse" Types
+#     are used, plus "<drug> truncal" (GG, GC) when truncal = TRUE. The
+#     default "M1" is the original structure (ECA != MRCA of the first sample).
 #   * Parameters: mu_clock, phi_clock, N_min / N_max (Index = name of the
 #     second sample; optionally also a pair with Index = name of the first
 #     sample, which adds the cell-number penalty at the first sample),
@@ -89,6 +93,17 @@ is_colony_truncal = function(x){
   is_colony_model(x) && isTRUE(x$Input$Truncal)
 }
 
+# Clonal structure of the colony model: "M1" (ECA != MRCA of the first sample,
+# the original model) or "M2" (ECA = MRCA of the first sample)
+get_colony_clonal_structure = function(x){
+  if (!is_colony_model(x) || is.null(x$Input$Clonal_structure)) return("M1")
+  x$Input$Clonal_structure
+}
+
+is_colony_M2 = function(x){
+  get_colony_clonal_structure(x) == "M2"
+}
+
 # TRUE when the colony model infers mu_clock (as well as omega)
 is_colony_infer_mu = function(x){
   is_colony_model(x) && isTRUE(x$Input$Infer_mu_clock)
@@ -121,6 +136,8 @@ get_inference_data_colonies = function(x){
     if (length(value) != 1 || is.na(value)) stop("CellColonies model: missing or duplicated ", what, call. = FALSE)
     value
   }
+
+  if (is_colony_M2(x)) return(get_inference_data_colonies_M2(x, required))
 
   data = list()
   data[['m_clock_primary']] = required(get_mutation(x, type = "clock-like primary"), "mutations of Type 'clock-like primary'")
@@ -178,12 +195,72 @@ get_inference_data_colonies = function(x){
   data
 }
 
+# Clonal structure M2: a single model for the four scenarios, the media are
+# passed as g1 / g2. Only the private clonal mutations of the second sample
+# (and, optionally, the truncal mutagenic-medium ones) enter the likelihood.
+get_inference_data_colonies_M2 = function(x, required){
+  scenario = get_colony_scenario(x)
+  drug = get_colony_drug(x)
+  g1 = as.integer(substr(scenario, 1, 1) == "G")
+  g2 = as.integer(substr(scenario, 2, 2) == "G")
+
+  primary = x$Input$Mutations %>% dplyr::filter(grepl(" primary$", Type))
+  if (nrow(primary) > 0 && any(primary$Value > 0))
+    message("CellColonies M2: the first sample has no private clonal mutations in this clonal structure; ",
+            "the 'primary' mutation groups are ignored.")
+
+  data = list()
+  data[['g1']] = g1
+  data[['g2']] = g2
+  data[['m_clock_relapse']] = required(get_mutation(x, type = "clock-like relapse"), "mutations of Type 'clock-like relapse'")
+  data[['m_gcv_relapse']] = if (scenario != "CC")
+    required(get_mutation(x, type = paste(drug, "relapse")), paste0("mutations of Type '", drug, " relapse'")) else 0L
+  use_truncal = is_colony_truncal(x) && g1 == 1
+  data[['use_gcv_truncal']] = as.integer(use_truncal)
+  data[['m_gcv_truncal']] = if (use_truncal)
+    required(get_mutation(x, type = paste(drug, "truncal")), paste0("mutations of Type '", drug, " truncal'")) else 0L
+
+  data[['l_diploid']] = required(get_length(x), "diploid genome length (Karyotype '1:1')")
+  if (is_colony_infer_mu(x)){
+    data[['mu_clock_alpha']] = required(get_parameter(x, "mu_clock_alpha"),
+                                        "prior on mu_clock: give 'mu_clock_alpha' and 'mu_clock_beta', or 'mu_clock' as prior mean")
+    data[['mu_clock_beta']] = required(get_parameter(x, "mu_clock_beta"), "parameter 'mu_clock_beta'")
+  } else {
+    data[['mu_clock']] = required(get_mutation_rate(x, type = "clock"), "parameter 'mu_clock'")
+  }
+  data[['omega_alpha']] = get_parameter(x, "omega_alpha")
+  data[['omega_beta']] = get_parameter(x, "omega_beta")
+  # rho_gcv and phi_gcv are not used in scenario CC, but the model needs values
+  data[['rho_gcv_alpha']] = if (scenario != "CC") get_parameter(x, "rho_gcv_alpha") else 2
+  data[['rho_gcv_beta']] = if (scenario != "CC") get_parameter(x, "rho_gcv_beta") else 1
+
+  data[['Sample_1']] = get_sample(x, sample = 1)
+  data[['Sample_2']] = get_sample(x, sample = 2)
+
+  s = get_colony_samples(x)
+  n_min = get_N(x, which = "min")
+  n_max = get_N(x, which = "max")
+  index_hint = function(i) paste0("(Index = '", s$Name[i + 1], "', the name of that sample in 'samples')")
+  data[['N_min']] = required(n_min[2], paste("parameter 'N_min' of the second sample", index_hint(2)))
+  data[['N_max']] = required(n_max[2], paste("parameter 'N_max' of the second sample", index_hint(2)))
+  if (xor(is.na(n_min[1]), is.na(n_max[1])))
+    stop("CellColonies model: give both 'N_min' and 'N_max' of the first sample ", index_hint(1),
+         ", or neither", call. = FALSE)
+  data[['use_N_primary']] = as.integer(!is.na(n_min[1]))
+  data[['N_min_primary']] = if (is.na(n_min[1])) 1 else n_min[1]
+  data[['N_max_primary']] = if (is.na(n_max[1])) 2 else n_max[1]
+
+  data[['phi_clock']] = required(get_phi(x, "clock"), "parameter 'phi_clock'")
+  data[['phi_gcv']] = if (scenario != "CC") required(get_parameter(x, "phi_gcv"), "parameter 'phi_gcv'") else 0.01
+  data
+}
+
 # ---- Names and colours used in the colony plots ----
 
 get_colony_timing_labels = function(x){
   s = get_colony_samples(x)
   c(
-    "t_eca" = "ECA",
+    "t_eca" = if (is_colony_M2(x)) paste0("ECA = MRCA ", s$Name[2]) else "ECA",
     "t_mrca_primary" = paste0("MRCA ", s$Name[2]),
     "t_seed" = "Seeding (medium switch)",
     "t_mrca_relapse" = paste0("MRCA ", s$Name[3])
@@ -338,15 +415,40 @@ get_colony_ppc_pairs = function(vars){
   pairs = list()
   if ("m_gcv_primary" %in% vars) pairs[[length(pairs) + 1]] = c("m_clock_primary", "m_gcv_primary")
   if ("m_gcv_relapse" %in% vars) pairs[[length(pairs) + 1]] = c("m_clock_relapse", "m_gcv_relapse")
-  if (!("m_gcv_primary" %in% vars)) pairs = c(list(c("m_clock_primary", "m_clock_relapse")), pairs)
-  if ("m_gcv_truncal" %in% vars) pairs = c(list(c("m_clock_truncal", "m_gcv_truncal")), pairs)
+  if (!("m_gcv_primary" %in% vars) && "m_clock_primary" %in% vars)
+    pairs = c(list(c("m_clock_primary", "m_clock_relapse")), pairs)
+  if ("m_gcv_truncal" %in% vars && !("m_clock_truncal" %in% vars))     # M2: truncal mutagenic only
+    pairs = c(pairs, list(c("m_gcv_truncal", "m_gcv_relapse")))
+  else if ("m_gcv_truncal" %in% vars) pairs = c(list(c("m_clock_truncal", "m_gcv_truncal")), pairs)
   else if ("m_clock_truncal" %in% vars) pairs = c(list(c("m_clock_truncal", "m_clock_primary")), pairs)
   pairs
 }
 
+# One-dimensional check, for a model with a single mutation group
+plot_ppc_colonies_single = function(x, observed, var){
+  draws = data.frame(m = as.numeric(get_inferred_parameters(x)[[paste0(var, "_rep")]]))
+  ggplot2::ggplot(draws, ggplot2::aes(m)) +
+    ggplot2::geom_histogram(bins = 40, fill = "grey70", colour = "white") +
+    ggplot2::geom_vline(ggplot2::aes(xintercept = observed, linetype = "Observed"), colour = "#E64B35FF", linewidth = .8) +
+    ggplot2::scale_linetype_manual(name = NULL, values = c("Observed" = "solid")) +
+    ggplot2::labs(x = get_original_mutation_name(x, var, NA), y = "Posterior predictive draws") +
+    my_ggplot_theme()
+}
+
+# Data actually used by the likelihood (M2 passes placeholders for unused groups)
+get_colony_observed_vars = function(x, observed){
+  vars = names(observed)[startsWith(names(observed), "m_")]
+  if (is_colony_M2(x)){
+    if (observed$g1 + observed$g2 == 0) vars = setdiff(vars, "m_gcv_relapse")
+    if (observed$use_gcv_truncal == 0) vars = setdiff(vars, "m_gcv_truncal")
+  }
+  vars
+}
+
 plot_ppc_colonies = function(x){
   observed = get_inference_data(x, model = "CellColonies")
-  vars = names(observed)[startsWith(names(observed), "m_")]
+  vars = get_colony_observed_vars(x, observed)
+  if (length(vars) == 1) return(plot_ppc_colonies_single(x, observed[[vars]], vars))
   plots = lapply(get_colony_ppc_pairs(vars), function(p){
     plot_ppc_single_mut(x, observed[[p[1]]], observed[[p[2]]],
                         paste0(p[1], "_rep"), paste0(p[2], "_rep"))

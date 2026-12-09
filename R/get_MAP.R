@@ -37,6 +37,10 @@ get_fit_summary = function(x, parameter=NULL,
   # variables of interest
   timing_vars <- summary$variable[startsWith(summary$variable, "t_") &!grepl("_tr", summary$variable)]
   ppc_vars = summary$variable[startsWith(summary$variable, "m_")]
+  if (is_colony_M2(x)){   # drop the replicates of the mutation groups not used by the likelihood
+    used = get_colony_observed_vars(x, get_inference_data(x, model = "CellColonies"))
+    ppc_vars = ppc_vars[sub("_rep$", "", ppc_vars) %in% used]
+  }
   rates_vars = get_rates_vars(x)
   vars_of_interest = c(timing_vars, ppc_vars, rates_vars)
 

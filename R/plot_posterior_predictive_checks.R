@@ -15,6 +15,7 @@ check_ppc = function(x){
                                      dormancy = x$Fit$model_info$dormancy
   )
   variables = names(training_data)[grepl("m_", names(training_data))]
+  if (is_colony_model(x)) variables = get_colony_observed_vars(x, training_data)   # M2: skip placeholders
 
   ppc_df = data.frame()
 

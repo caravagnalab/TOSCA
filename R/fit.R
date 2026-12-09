@@ -20,6 +20,15 @@
 #' @param truncal Boolean, only for "CellColonies". If TRUE the truncal mutations (clonal in both
 #'  samples, accumulated between the isolation and the ECA) enter the likelihood: Type "clock-like truncal"
 #'  and, when the first medium is mutagenic, "<drug> truncal". Default FALSE.
+#' @param clonal_structure Only for "CellColonies": clonal structure of the two samples.
+#'  "M1" (default): the ECA and the MRCA of the first sample are distinct cells, so the first sample has
+#'  private clonal mutations (Types "clock-like primary", "<drug> primary"), as in the original model.
+#'  "M2": the ECA is the MRCA of the first sample, which has no private clonal mutations; the second sample
+#'  descends from a single cell picked at the first sample, and its private clonal mutations ("clock-like
+#'  relapse", "<drug> relapse") accumulate from the ECA to its MRCA, in the first medium up to the pick
+#'  and in the second medium after it. With truncal = TRUE only the mutagenic-medium truncal mutations
+#'  ("<drug> truncal", scenarios GG and GC) are used: the clock-like truncal ones include the history of
+#'  the founder cell before the isolation. See figures/clonal_models_all.svg in the TOSCA repository.
 #' @param dormancy Boolean specifying if the model should include dormancy (available only for "CNA" model). The default is F
 #' @param verbose Boolen specifying if the fit function should output the iterations progression. The default is F.
 #' @param initialisation Boolean, default= F. If true, must specify an init_fun
@@ -70,6 +79,7 @@ fit = function(
     reg_dormancy = 0,
     infer_mu_clock = FALSE,
     truncal = FALSE,
+    clonal_structure = "M1",
     fixed_growth_rate = NULL
     ){
 
@@ -80,20 +90,29 @@ fit = function(
 
   scenario = NULL
   if (model_name == "CellColonies"){
+    if (!(clonal_structure %in% c("M1", "M2")))
+      stop("clonal_structure must be \"M1\" (ECA and MRCA of the first sample distinct) or ",
+           "\"M2\" (ECA = MRCA of the first sample)", call. = FALSE)
+    x$Input$Clonal_structure = clonal_structure
     # all times are measured in days from the single-cell isolation (first sample)
     x$Input$Time_origin = get_colony_time_origin(x)
     x$Input$Infer_mu_clock = infer_mu_clock
     x$Input$Truncal = truncal
     scenario = get_colony_scenario(x)
     cat(paste0("\nCellColonies model, scenario ", scenario,
+               if (clonal_structure == "M2") ", clonal structure M2 (ECA = MRCA of the first sample)" else "",
                if (infer_mu_clock) ", mu_clock and omega inferred" else "",
-               if (truncal) ", with truncal mutations" else "",
+               if (truncal) { if (clonal_structure == "M2") ", with truncal mutagenic-medium mutations" else ", with truncal mutations" } else "",
                if (all(!is.na(get_N(x, "min")))) paste0(", cell number penalty at both samples") else "", "\n"))
+    if (clonal_structure == "M2" && truncal && substr(scenario, 1, 1) == "C")
+      message("CellColonies M2: no truncal mutations used in scenario ", scenario, ": only the ",
+              "mutagenic-medium truncal mutations are informative, and the first medium is the control.")
   }
 
   if (!is.na(max_mrca)) max_mrca = convert_real_date(x, date = max_mrca)
   data = get_inference_data(x, model=model_name, dormancy = dormancy, max_mrca=max_mrca, reg_dormancy=reg_dormancy)
-  model = get_model(model_name=model_name, dormancy = dormancy, scenario = scenario, infer_mu_clock = infer_mu_clock, truncal = truncal)
+  model = get_model(model_name=model_name, dormancy = dormancy, scenario = scenario, infer_mu_clock = infer_mu_clock,
+                    truncal = truncal, clonal_structure = clonal_structure)
 
   cat("\n--- Start Sampling ---\n")
 
@@ -202,7 +221,8 @@ fit = function(
     'diagnostic_summary' = fit$diagnostic_summary(),
     'model_info' = list('model_name'=model_name, 'dormancy'=dormancy, 'scenario'=scenario,
                         'infer_mu_clock'=isTRUE(x$Input$Infer_mu_clock),
-                        'truncal'=isTRUE(x$Input$Truncal))
+                        'truncal'=isTRUE(x$Input$Truncal),
+                        'clonal_structure'=if (model_name == "CellColonies") clonal_structure else NULL)
     #"stan_fit" = fit
   )
 
