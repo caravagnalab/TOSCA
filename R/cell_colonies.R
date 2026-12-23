@@ -15,13 +15,22 @@
 #     the mutagenic medium is used, "<drug> primary" / "<drug> relapse"
 #     (e.g. "GCV primary"), counting the private clonal mutations of each
 #     sample attributed to the medium signature.
-#   * With fit(..., fixed_growth_rate = TRUE) omega is fixed ("omega" or
-#     derived from N_min / N_max) and mu_clock is inferred, with gamma prior
-#     "mu_clock_alpha" / "mu_clock_beta" (default: mean "mu_clock", shape 2).
-#   * Parameters: mu_clock, phi_clock, N_min / N_max (Index = second sample),
-#     optionally omega_alpha / omega_beta (per day) and, for scenarios with
-#     the mutagenic medium, phi_gcv and rho_gcv_alpha / rho_gcv_beta (gamma
-#     prior on rho_gcv = mu_gcv / mu_clock).
+#   * Three variants of each scenario, chosen by fit():
+#       ""         (default)                omega inferred, mu_clock fixed
+#       "mu"       fixed_growth_rate = TRUE  omega fixed ("omega" or derived
+#                                            from N_min / N_max), mu_clock
+#                                            inferred
+#       "mu_omega" infer_mu = TRUE           both inferred, and the ECA is
+#                                            pinned at the isolation (t_eca = 0)
+#   * Parameters: phi_clock, N_min / N_max (Index = second sample), plus
+#     mu_clock (variant "") or mu_clock_alpha / mu_clock_beta (variants "mu"
+#     and "mu_omega"; by default mean "mu_clock", shape 2), optionally
+#     omega_alpha / omega_beta (per day) and, for scenarios with the mutagenic
+#     medium, phi_gcv and rho_gcv_alpha / rho_gcv_beta (gamma prior on
+#     rho_gcv = mu_gcv / mu_clock).
+#   * The "mu_omega" variant needs N_min / N_max for BOTH samples: with both
+#     rates free the mutation counts only see their product omega * mu_clock,
+#     so omega is identified by the two population-size penalties.
 
 COLONY_MODELS = c(
   "CC" = "CC_CellColonies.stan",
@@ -78,9 +87,42 @@ get_colony_scenario = function(x){
   paste0(if (before) "G" else "C", if (after) "G" else "C")
 }
 
+# Suffix of the stan file for a given combination of fit() flags:
+#   ""         omega inferred, mu_clock given as data
+#   "mu"       omega given as data, mu_clock inferred
+#   "mu_omega" both inferred (and t_eca pinned at 0)
+# fixed_growth_rate wins over infer_mu: fixing omega already implies inferring
+# mu_clock, which is exactly the "mu" variant.
+# A fifth variant, "single_mu_omega", keeps the free rates and the ECA pinned at
+# 0, but models only the mutations private to the clone sequenced at the second
+# sample, on the single branch t_eca -> t_mrca.
+colony_variant = function(fixed_growth_rate = FALSE, infer_mu = FALSE, single_branch = FALSE){
+  v = if (isTRUE(fixed_growth_rate)) "mu" else if (isTRUE(infer_mu)) "mu_omega" else ""
+  if (isTRUE(single_branch)){
+    if (v != "mu_omega") stop(
+      "single_branch = TRUE is only available together with infer_mu = TRUE ",
+      "and fixed_growth_rate = FALSE", call. = FALSE)
+    v = "single_mu_omega"
+  }
+  v
+}
+
+# Variant a fitted (or being-fitted) object uses. Falls back on
+# Fixed_growth_rate so that objects fitted before "mu_omega" existed still work.
+get_colony_variant = function(x){
+  v = x$Input$Colony_variant
+  if (!is.null(v)) return(v)
+  if (isTRUE(x$Input$Fixed_growth_rate)) "mu" else ""
+}
+
 # TRUE when the colony model is fitted with fixed omega and inferred mu_clock
 is_colony_fixed_growth = function(x){
-  is_colony_model(x) && isTRUE(x$Input$Fixed_growth_rate)
+  is_colony_model(x) && get_colony_variant(x) == "mu"
+}
+
+# TRUE when only the mutations private to the second sample's clone are modelled
+is_colony_single_branch = function(x){
+  is_colony_model(x) && get_colony_variant(x) == "single_mu_omega"
 }
 
 # Fixed division rate (per day): parameter "omega" if given, otherwise the
@@ -122,21 +164,38 @@ get_inference_data_colonies = function(x){
     value
   }
 
+  variant = get_colony_variant(x)
+
   data = list()
-  data[['m_clock_primary']] = required(get_mutation(x, type = "clock-like primary"), "mutations of Type 'clock-like primary'")
-  data[['m_clock_relapse']] = required(get_mutation(x, type = "clock-like relapse"), "mutations of Type 'clock-like relapse'")
-  if (scenario %in% c("GG", "GC"))
-    data[['m_gcv_primary']] = required(get_mutation(x, type = paste(drug, "primary")),
-                                       paste0("mutations of Type '", drug, " primary'"))
-  if (scenario != "CC")
-    data[['m_gcv_relapse']] = required(get_mutation(x, type = paste(drug, "relapse")),
-                                       paste0("mutations of Type '", drug, " relapse'"))
+  if (variant == "single_mu_omega"){
+    # single branch: only the mutations private to the clone sequenced at S2.
+    # The private mutations of the first sample are deliberately not used.
+    data[['m_clock']] = required(get_mutation(x, type = "clock-like relapse"),
+                                 "mutations of Type 'clock-like relapse'")
+    if (scenario != "CC")
+      data[['m_gcv']] = required(get_mutation(x, type = paste(drug, "relapse")),
+                                 paste0("mutations of Type '", drug, " relapse'"))
+  } else {
+    data[['m_clock_primary']] = required(get_mutation(x, type = "clock-like primary"), "mutations of Type 'clock-like primary'")
+    data[['m_clock_relapse']] = required(get_mutation(x, type = "clock-like relapse"), "mutations of Type 'clock-like relapse'")
+    if (scenario %in% c("GG", "GC"))
+      data[['m_gcv_primary']] = required(get_mutation(x, type = paste(drug, "primary")),
+                                         paste0("mutations of Type '", drug, " primary'"))
+    if (scenario != "CC")
+      data[['m_gcv_relapse']] = required(get_mutation(x, type = paste(drug, "relapse")),
+                                         paste0("mutations of Type '", drug, " relapse'"))
+  }
 
   data[['l_diploid']] = required(get_length(x), "diploid genome length (Karyotype '1:1')")
-  if (is_colony_fixed_growth(x)){
+  mu_prior_msg = "prior on mu_clock: give 'mu_clock_alpha' and 'mu_clock_beta', or 'mu_clock' as prior mean"
+  if (variant == "mu"){
     data[['omega']] = required(get_colony_fixed_omega(x), "parameter 'omega' (or N_min / N_max)")
-    data[['mu_clock_alpha']] = required(get_parameter(x, "mu_clock_alpha"),
-                                        "prior on mu_clock: give 'mu_clock_alpha' and 'mu_clock_beta', or 'mu_clock' as prior mean")
+    data[['mu_clock_alpha']] = required(get_parameter(x, "mu_clock_alpha"), mu_prior_msg)
+    data[['mu_clock_beta']] = required(get_parameter(x, "mu_clock_beta"), "parameter 'mu_clock_beta'")
+  } else if (variant %in% c("mu_omega", "single_mu_omega")){
+    data[['omega_alpha']] = required(get_parameter(x, "omega_alpha"), "parameter 'omega_alpha'")
+    data[['omega_beta']] = required(get_parameter(x, "omega_beta"), "parameter 'omega_beta'")
+    data[['mu_clock_alpha']] = required(get_parameter(x, "mu_clock_alpha"), mu_prior_msg)
     data[['mu_clock_beta']] = required(get_parameter(x, "mu_clock_beta"), "parameter 'mu_clock_beta'")
   } else {
     data[['mu_clock']] = required(get_mutation_rate(x, type = "clock"), "parameter 'mu_clock'")
@@ -147,8 +206,31 @@ get_inference_data_colonies = function(x){
   data[['Sample_1']] = get_sample(x, sample = 1)
   data[['Sample_2']] = get_sample(x, sample = 2)
 
-  data[['N_min']] = required(get_N(x, which = "min")[2], "parameter 'N_min' of the second sample")
-  data[['N_max']] = required(get_N(x, which = "max")[2], "parameter 'N_max' of the second sample")
+  if (variant %in% c("mu_omega", "single_mu_omega")){
+    # both rates free: omega is identified by the penalties at S1 and at S2.
+    # In "single_mu_omega" the S1 one is the whole colony grown from the founding
+    # cell, in "mu_omega" it is the clone descending from t_mrca_primary; for a
+    # bulk sample these are the same counted number.
+    data[['N_min_S1']] = required(get_N(x, which = "min")[1], "parameter 'N_min' of the first sample")
+    data[['N_max_S1']] = required(get_N(x, which = "max")[1], "parameter 'N_max' of the first sample")
+    data[['N_min_S2']] = required(get_N(x, which = "min")[2], "parameter 'N_min' of the second sample")
+    data[['N_max_S2']] = required(get_N(x, which = "max")[2], "parameter 'N_max' of the second sample")
+  } else {
+    data[['N_min']] = required(get_N(x, which = "min")[2], "parameter 'N_min' of the second sample")
+    data[['N_max']] = required(get_N(x, which = "max")[2], "parameter 'N_max' of the second sample")
+  }
+
+  # Where to look for the medium change, in the single-branch C>G / G>C models.
+  # Default: inside the branch, which is the only region the counts speak about.
+  if (variant == "single_mu_omega" && scenario %in% c("CG", "GC")){
+    default_to = function(name, fallback){
+      v = get_parameter(x, name)
+      if (length(v) == 1 && !is.na(v)) v else fallback
+    }
+    data[['switch_in_branch']] = as.integer(default_to("switch_in_branch", 1))
+    data[['t_switch_min']] = default_to("t_switch_min", 0)
+    data[['t_switch_max']] = default_to("t_switch_max", data[['Sample_2']])
+  }
 
   data[['phi_clock']] = required(get_phi(x, "clock"), "parameter 'phi_clock'")
 
@@ -163,12 +245,18 @@ get_inference_data_colonies = function(x){
 
 # ---- Names and colours used in the colony plots ----
 
+# In chronological order: the names define the order of the timing panels, and
+# only the ones present in the posterior are used, so the same vector serves
+# the two-branch models (t_mrca_primary, t_seed, t_mrca_relapse) and the
+# single-branch ones (t_switch, t_mrca).
 get_colony_timing_labels = function(x){
   s = get_colony_samples(x)
   c(
     "t_eca" = "ECA",
     "t_mrca_primary" = paste0("MRCA ", s$Name[2]),
     "t_seed" = "Seeding (medium switch)",
+    "t_switch" = "Medium switch",
+    "t_mrca" = paste0("MRCA ", s$Name[3]),
     "t_mrca_relapse" = paste0("MRCA ", s$Name[3])
   )
 }
@@ -177,6 +265,8 @@ COLONY_TIMING_COLORS = c(
   "t_eca" = "#E64B35FF",
   "t_mrca_primary" = "#4DBBD5FF",
   "t_seed" = "#F0A030FF",
+  "t_switch" = "#F0A030FF",
+  "t_mrca" = "#00A087FF",
   "t_mrca_relapse" = "#00A087FF"
 )
 
@@ -317,8 +407,13 @@ plot_timing_MAP_colonies = function(x, control_name = "DMSO"){
 # each panel is the 2D posterior predictive distribution of two mutation
 # groups, with the observed pair on top. Pairs: clock vs medium signature of
 # the same sample when both exist, otherwise clock primary vs clock relapse.
+# Pairs of mutation groups to show jointly. The single-branch models only have
+# m_clock (and m_gcv), so they give one pair, or none at all in C>C -- there
+# plot_ppc_colonies falls back on the 1-D check.
 get_colony_ppc_pairs = function(vars){
   pairs = list()
+  if ("m_gcv" %in% vars) return(list(c("m_clock", "m_gcv")))
+  if ("m_clock" %in% vars) return(list())
   if ("m_gcv_primary" %in% vars) pairs[[length(pairs) + 1]] = c("m_clock_primary", "m_gcv_primary")
   if ("m_gcv_relapse" %in% vars) pairs[[length(pairs) + 1]] = c("m_clock_relapse", "m_gcv_relapse")
   if (!("m_gcv_primary" %in% vars)) pairs = c(list(c("m_clock_primary", "m_clock_relapse")), pairs)
@@ -328,10 +423,16 @@ get_colony_ppc_pairs = function(vars){
 plot_ppc_colonies = function(x){
   observed = get_inference_data(x, model = "CellColonies")
   vars = names(observed)[startsWith(names(observed), "m_")]
-  plots = lapply(get_colony_ppc_pairs(vars), function(p){
-    plot_ppc_single_mut(x, observed[[p[1]]], observed[[p[2]]],
-                        paste0(p[1], "_rep"), paste0(p[2], "_rep"))
-  })
+  pairs = get_colony_ppc_pairs(vars)
+  plots = if (length(pairs) > 0){
+    lapply(pairs, function(p){
+      plot_ppc_single_mut(x, observed[[p[1]]], observed[[p[2]]],
+                          paste0(p[1], "_rep"), paste0(p[2], "_rep"))
+    })
+  } else {
+    # only one count to check (single-branch C>C): 1-D posterior predictive
+    lapply(vars, function(v) plot_ppc_single_mut_1d(x, observed[[v]], paste0(v, "_rep")))
+  }
   ggpubr::annotate_figure(
     ggpubr::ggarrange(plotlist = plots, nrow = 1, ncol = length(plots)),
     top = ggpubr::text_grob("Posterior Predictive Checks", size = 12))

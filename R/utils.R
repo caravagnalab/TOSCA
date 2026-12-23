@@ -43,8 +43,12 @@ check_clinical_input = function(clinical_input){
 }
 
 check_genomic_input = function(mutations){
-  if (class(mutations$Name) != "character"){stop("Mutation names must be strings")}
-  if (class(mutations$Length) != "numeric"){stop("Genome segments lengths must be integer numbers")}
+  # is.character / is.numeric, not class(): an integer column (e.g. the output
+  # of nrow() or of a count) is a perfectly valid mutation count, but its class
+  # is "integer" and a class() comparison would reject it.
+  if (!is.character(mutations$Name)) stop("Mutation names must be strings")
+  if (!is.numeric(mutations$Length) || anyNA(mutations$Length))
+    stop("Genome segments lengths must be numbers, with no missing value")
   for (k in 1:nrow(mutations)){
     if (! check_valid_karyotype(mutations$Karyotype[k])) stop(paste0("Invalid karyotype: ", k))
   }
@@ -56,7 +60,8 @@ check_genomic_input = function(mutations){
                                                          paste(non_standard_mutations, collapse = " , "),
                                                          ". If therapy-associated, ensure the name matches the corresponding entry in the Therapies dataframe. Valid reserved types: ",
                                                          paste(mutation_types, collapse=" , ")))
-  if (class(mutations$Value) != "numeric") stop("Mutations must be integer numbers")
+  if (!is.numeric(mutations$Value)) stop("Mutations must be integer numbers")
+  if (anyNA(mutations$Value)) stop("Mutation counts cannot be NA: drop the rows you do not want to model")
 }
 
 check_parameters_input = function(parameters){
@@ -92,7 +97,10 @@ check_parameters_input = function(parameters){
     "rho_gcv_beta",
     "omega",
     "mu_clock_alpha",
-    "mu_clock_beta"
+    "mu_clock_beta",
+    "switch_in_branch",
+    "t_switch_min",
+    "t_switch_max"
   )
   invalid_parameters = parameters$Name[!(parameters$Name %in% valid_parameters_names)]
   if (length(invalid_parameters > 1)){
@@ -229,7 +237,13 @@ get_number_of_cna = function(x){
 
 # Rate parameters reported in summaries and diagnostics
 get_rates_vars = function(x){
-  rates_vars = if (is_colony_fixed_growth(x)) c("mu_clock") else c("omega")
+  rates_vars = if (is_colony_model(x)){
+    switch(get_colony_variant(x),
+           "mu" = c("mu_clock"),              # omega is data
+           "mu_omega" = c("omega", "mu_clock"),
+           "single_mu_omega" = c("omega", "mu_clock"),
+           c("omega"))                        # mu_clock is data
+  } else c("omega")
   ind = x$Input$Parameters %>% dplyr::filter(Name == "alpha_th_step") %>% nrow()
   if (ind > 0){
     rates_vars = c(rates_vars, paste0("mu_th_step[",1:ind,"]"))

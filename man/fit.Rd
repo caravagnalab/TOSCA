@@ -20,7 +20,9 @@ fit(
   init_fun = NULL,
   max_mrca = NA,
   reg_dormancy = 0,
-  fixed_growth_rate = FALSE
+  fixed_growth_rate = FALSE,
+  infer_mu = FALSE,
+  single_branch = FALSE
 )
 }
 \arguments{
@@ -61,6 +63,22 @@ entry of the samples dataframe (the single-cell isolation).}
 (parameter "omega", per day, or by default log(sqrt(N_min * N_max)) / (S2 - S1)) and the clock-like
 mutation rate mu_clock is inferred, with a gamma prior given by "mu_clock_alpha" / "mu_clock_beta"
 (by default mean = "mu_clock", shape 2). Default FALSE: mu_clock fixed and omega inferred.}
+
+\item{infer_mu}{Boolean, only for "CellColonies" and only when fixed_growth_rate = FALSE. If TRUE both
+omega and mu_clock are inferred, with gamma priors "omega_alpha" / "omega_beta" and
+"mu_clock_alpha" / "mu_clock_beta". In this variant the ECA is pinned at the single-cell isolation
+(t_eca = 0) and N_min / N_max are required for BOTH samples: the mutation counts only see the
+product omega * mu_clock, so omega is identified by the two population-size penalties.}
+
+\item{single_branch}{Boolean, only for "CellColonies" and only together with infer_mu = TRUE. If TRUE
+only the mutations private to the clone sequenced at the second sample are modelled, on the single
+branch between the ECA, pinned at the isolation (t_eca = 0), and the MRCA of that clone (t_mrca);
+the private mutations of the first sample are not used. The size penalty at the first sample is then
+the whole colony grown from the founding cell, which pins omega without involving any inferred time;
+the one at the second sample pins t_mrca, so the mutation count is left to determine mu_clock with
+no slack. In the C>G and G>C
+scenarios the day of the medium change (t_switch) is inferred, by default searched inside the
+branch; parameters "switch_in_branch", "t_switch_min" and "t_switch_max" control that.}
 }
 \value{
 TOSCA object

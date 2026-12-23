@@ -111,3 +111,44 @@ plot_mcmc_chains(x)               # diagnostics work as for the other models
 
 # All four scenarios side by side
 patchwork::wrap_plots(lapply(fits, plot_timing_MAP), ncol = 2)
+
+# ---- 4. Variant with both rates inferred ------------------------------------
+#
+# fit(..., infer_mu = TRUE) infers omega AND mu_clock together. The ECA is
+# pinned at the isolation (t_eca = 0), so the private clonal mutations of each
+# sample measure the whole branch from the founder cell. The mutation counts
+# only see the product omega * mu_clock, so omega is identified by the
+# population-size penalties: N_min / N_max are needed for BOTH samples.
+#
+# Use this to check whether a literature-grade mu_clock (a few mutations per
+# genome per division, i.e. mu_clock of order 1e-10 to 1e-9 per bp) is
+# compatible with the observed counts and the measured expansion.
+
+parameters_free = data.frame(
+  Name  = c("omega_alpha", "omega_beta",          # gamma prior on omega: mean 0.5 /day
+            "mu_clock_alpha", "mu_clock_beta",    # gamma prior on mu_clock: mean 1e-9, CV 0.5
+            "N_min", "N_max",                     # first sample
+            "N_min", "N_max",                     # second sample
+            "phi_clock", "phi_gcv", "rho_gcv_alpha", "rho_gcv_beta"),
+  Value = c(4, 8,
+            4, 4 / 1e-9,
+            1e6, 1e7,
+            1e6, 1e7,
+            0.01, 0.01, 16, 4),
+  Index = c(NA, NA, NA, NA, "Primary", "Primary", "Relapse", "Relapse", NA, NA, NA, NA)
+)
+
+x_free = init(
+  mutations = mutations[["CG"]],
+  parameters = parameters_free,
+  samples = samples,
+  therapies = gcv_exposure[["CG"]],
+  sample_name = "Colony CG (free rates)"
+)
+fit_free = TOSCA::fit(x_free, model_name = "CellColonies", infer_mu = TRUE,
+                      n_iterations = 2000, n_chains = 4, warm_up = 1000)
+
+get_fit_summary(fit_free)
+plot_prior_vs_posterior(fit_free)   # omega, mu_clock and rho_gcv
+plot_expected_N(fit_free)           # dashed lines: the N_min / N_max given as input
+plot_timing_MAP(fit_free)

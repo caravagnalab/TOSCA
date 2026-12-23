@@ -16,6 +16,20 @@
 #'  (parameter "omega", per day, or by default log(sqrt(N_min * N_max)) / (S2 - S1)) and the clock-like
 #'  mutation rate mu_clock is inferred, with a gamma prior given by "mu_clock_alpha" / "mu_clock_beta"
 #'  (by default mean = "mu_clock", shape 2). Default FALSE: mu_clock fixed and omega inferred.
+#' @param infer_mu Boolean, only for "CellColonies" and only when fixed_growth_rate = FALSE. If TRUE both
+#'  omega and mu_clock are inferred, with gamma priors "omega_alpha" / "omega_beta" and
+#'  "mu_clock_alpha" / "mu_clock_beta". In this variant the ECA is pinned at the single-cell isolation
+#'  (t_eca = 0) and N_min / N_max are required for BOTH samples: the mutation counts only see the
+#'  product omega * mu_clock, so omega is identified by the two population-size penalties.
+#' @param single_branch Boolean, only for "CellColonies" and only together with infer_mu = TRUE. If TRUE
+#'  only the mutations private to the clone sequenced at the second sample are modelled, on the single
+#'  branch between the ECA, pinned at the isolation (t_eca = 0), and the MRCA of that clone (t_mrca);
+#'  the private mutations of the first sample are not used. The size penalty at the first sample is then
+#'  the whole colony grown from the founding cell, which pins omega without involving any inferred time;
+#'  the one at the second sample pins t_mrca, so the mutation count is left to determine mu_clock with
+#'  no slack. In the C>G and G>C
+#'  scenarios the day of the medium change (t_switch) is inferred, by default searched inside the
+#'  branch; parameters "switch_in_branch", "t_switch_min" and "t_switch_max" control that.
 #' @param dormancy Boolean specifying if the model should include dormancy (available only for "CNA" model). The default is F
 #' @param verbose Boolen specifying if the fit function should output the iterations progression. The default is F.
 #' @param initialisation Boolean, default= F. If true, must specify an init_fun
@@ -64,22 +78,35 @@ fit = function(
     init_fun = NULL,
     max_mrca = NA,
     reg_dormancy = 0,
-    fixed_growth_rate = FALSE
+    fixed_growth_rate = FALSE,
+    infer_mu = FALSE,
+    single_branch = FALSE
     ){
 
   scenario = NULL
+  variant = ""
   if (model_name == "CellColonies"){
     # all times are measured in days from the single-cell isolation (first sample)
     x$Input$Time_origin = get_colony_time_origin(x)
-    x$Input$Fixed_growth_rate = fixed_growth_rate
+    variant = colony_variant(fixed_growth_rate = fixed_growth_rate, infer_mu = infer_mu,
+                             single_branch = single_branch)
+    x$Input$Colony_variant = variant
+    x$Input$Fixed_growth_rate = (variant == "mu")
     scenario = get_colony_scenario(x)
-    cat(paste0("\nCellColonies model, scenario ", scenario,
-               if (fixed_growth_rate) paste0(", fixed omega = ", signif(get_colony_fixed_omega(x), 3), " / day, mu_clock inferred") else "", "\n"))
+    rates_msg = switch(variant,
+      "mu" = paste0(", fixed omega = ", signif(get_colony_fixed_omega(x), 3), " / day, mu_clock inferred"),
+      "mu_omega" = ", omega and mu_clock both inferred, ECA fixed at the isolation (t_eca = 0)",
+      "single_mu_omega" = paste0(", single branch (only the mutations private to ",
+                                 get_colony_samples(x)$Name[3], "), omega and mu_clock both inferred"),
+      "")
+    cat(paste0("\nCellColonies model, scenario ", scenario, rates_msg, "\n"))
   }
 
   if (!is.na(max_mrca)) max_mrca = convert_real_date(x, date = max_mrca)
   data = get_inference_data(x, model=model_name, dormancy = dormancy, max_mrca=max_mrca, reg_dormancy=reg_dormancy)
-  model = get_model(model_name=model_name, dormancy = dormancy, scenario = scenario, fixed_growth_rate = fixed_growth_rate)
+  model = get_model(model_name=model_name, dormancy = dormancy, scenario = scenario,
+                    fixed_growth_rate = fixed_growth_rate, infer_mu = infer_mu,
+                    single_branch = single_branch)
 
   cat("\n--- Start Sampling ---\n")
 
@@ -187,7 +214,8 @@ fit = function(
 
     'diagnostic_summary' = fit$diagnostic_summary(),
     'model_info' = list('model_name'=model_name, 'dormancy'=dormancy, 'scenario'=scenario,
-                        'fixed_growth_rate'=isTRUE(x$Input$Fixed_growth_rate))
+                        'fixed_growth_rate'=isTRUE(x$Input$Fixed_growth_rate),
+                        'colony_variant'=variant)
     #"stan_fit" = fit
   )
 

@@ -141,6 +141,34 @@ plot_ppc_single_mut = function(x, mut1_real, mut2_real, rep_name1, rep_name2){
 
 }
 
+# 1-D posterior predictive check, for models with a single mutation group (the
+# single-branch C>C colony model): histogram of the replicated counts with the
+# observed one marked.
+plot_ppc_single_mut_1d = function(x, mut_real, rep_name){
+
+  draws = get_inferred_parameters(x) %>% dplyr::select(dplyr::all_of(rep_name))
+  colnames(draws) = "m_rep"
+
+  n = strsplit(rep_name, "_rep")[[1]][1]
+  original_name = get_original_mutation_name(x, n, NA)
+  p_value = mean(draws$m_rep >= mut_real)
+
+  ggplot2::ggplot(draws, ggplot2::aes(x = m_rep)) +
+    ggplot2::geom_histogram(bins = 40, fill = "#3C5488FF", colour = "white", linewidth = .15) +
+    ggplot2::geom_vline(xintercept = mut_real, colour = "#E64B35FF", linetype = "dashed", linewidth = .5) +
+    ggplot2::geom_point(
+      data = data.frame(x = mut_real, y = 0, lab = "Observed"),
+      ggplot2::aes(x = x, y = y, shape = lab),
+      inherit.aes = FALSE, colour = "#E64B35FF", size = 3
+    ) +
+    ggplot2::scale_shape_manual(name = NULL, values = c("Observed" = 16)) +
+    ggplot2::xlab(original_name) +
+    ggplot2::ylab("Posterior predictive draws") +
+    ggplot2::labs(subtitle = sprintf("P(rep >= observed) = %.3f", p_value)) +
+    my_ggplot_theme() +
+    ggplot2::theme(legend.position = "right", legend.key.size = ggplot2::unit(0.4, "cm"))
+}
+
 #' Plot posterior predictive checks
 #'
 #' @param x TOSCA object
